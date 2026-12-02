@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   a.c                                                :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: arozados <arozados@student.42madrid.com    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/02 11:24:51 by arozados          #+#    #+#             */
+/*   Updated: 2026/12/02 11:24:52 by arozados         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "../ft_push_swap.h"
 int sa(t_stack **lst, int *operation_amount ){
     t_stack *first_ele;
@@ -19,69 +31,58 @@ int sa(t_stack **lst, int *operation_amount ){
     return 1;
 }
 
-int pa(t_stack **lst_a ,t_stack **lst_b, int *operation_amount){
-    t_stack *first_node_b;
-    t_stack *first_node_a;
-    
-    if(!lst_a || !lst_b || !*lst_b)
-        return 0;
-    first_node_a= *lst_a;
-    first_node_b= *lst_b;
-    if(first_node_b->before)
-        return 0;
-    if(first_node_a)
-        first_node_a->before=first_node_b;
-    *lst_a=first_node_b;
-    *lst_b=first_node_b->next;
-    if(*lst_b)
-        (*lst_b)->before=NULL;
-    first_node_b->next=first_node_a;
+int	pa(t_stack **a, t_stack **b,int *operation_amount)
+{
+	t_stack	*tmp;
+
+	if (!b || !*b)
+		return 0;
+	tmp = *b;
+	*b = (*b)->next;
+	tmp->next = *a;
+	*a = tmp;
     (*operation_amount)++;
+	ft_putendl_fd("pa", 1);
     return 1;
 }
 
-int ra(t_stack **lst, int *operation_amount)
+int	ra(t_stack **a,int *operation_amount)
 {
-    t_stack *last_node;
-    t_stack *first_node;
-    if(!lst || !*lst)
-        return 0;
-    first_node = *lst;
-    if(first_node->before)
-        return 0;
-    last_node =*lst; 
-    while(last_node->next)
-        last_node=last_node->next;
-    if(last_node==first_node)
-        return 0;
-    last_node->next=first_node;
-    *lst=first_node->next;
-    (*lst)->before=NULL;
-    first_node->next=NULL;
-    first_node->before=last_node;
+	t_stack	*first;
+	t_stack	*last;
+
+	if (!a || !*a || !(*a)->next)
+		return 0;
+	first = *a;
+	*a = (*a)->next;
+	last = *a;
+	while (last->next)
+		last = last->next;
+	last->next = first;
+	first->next = NULL;
     (*operation_amount)++;
+	ft_putendl_fd("ra", 1);
     return 1;
 }
 
-int rra(t_stack **lst, int *operation_amount)
+int	rra(t_stack **a,int *operation_amount)
 {
-    t_stack *last_node;
-    t_stack *first_node;
-    if(!lst || !*lst)
-        return 0;
-    first_node = *lst;
-    if(first_node->before)
-        return 0;
-    last_node =*lst; 
-    while(last_node->next)
-        last_node=last_node->next;
-    if(last_node==first_node)
-        return 0;
-    last_node->before->next=NULL;
-    first_node->before=last_node;
-    last_node->next=first_node;
-    last_node->before=NULL;
-    *lst=last_node;
+	t_stack	*cur;
+	t_stack	*prev;
+
+	if (!a || !*a || !(*a)->next)
+		return 0;
+	prev = NULL;
+	cur = *a;
+	while (cur->next)
+	{
+		prev = cur;
+		cur = cur->next;
+	}
+	prev->next = NULL;
+	cur->next = *a;
+	*a = cur;
     (*operation_amount)++;
+	ft_putendl_fd("rra", 1);
     return 1;
 }

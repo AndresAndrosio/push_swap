@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   b.c                                                :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: arozados <arozados@student.42madrid.com    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/02 11:24:44 by arozados          #+#    #+#             */
+/*   Updated: 2026/12/02 11:24:44 by arozados         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "../ft_push_swap.h"
 
 int sb(t_stack **lst, int *operation_amount)
@@ -25,78 +37,61 @@ int sb(t_stack **lst, int *operation_amount)
 /**
  * First element of A goes to the first position of B.
  */
-int pb(t_stack **lst_a, t_stack **lst_b, int *operation_amount)
+int 	pb(t_stack **a, t_stack **b,int *operation_amount)
 {
-    t_stack *first_node_b;
-    t_stack *first_node_a;
+	t_stack	*tmp;
 
-    if (!lst_a || !lst_b || !*lst_a)
-        return 0;
-    first_node_a = *lst_a;
-    first_node_b = *lst_b;
-    if (first_node_a->before)
-        return 0;
-    if (first_node_b)
-        first_node_b->before = first_node_a;
-    *lst_b = first_node_a;
-    *lst_a = first_node_a->next;
-    if (*lst_a)
-        (*lst_a)->before = NULL;
-    first_node_a->next = first_node_b;
+	if (!a || !*a)
+		return 0;
+	tmp = *a;
+	*a = (*a)->next;
+	tmp->next = *b;
+	*b = tmp;
     (*operation_amount)++;
+	ft_putendl_fd("pb", 1);
     return 1;
 }
 
 /**
  * The first element goes to the last position.
  */
-int rb(t_stack **lst, int *operation_amount)
+int	rb(t_stack **b,int *operation_amount)
 {
-    t_stack *last_node;
-    t_stack *first_node;
+	t_stack	*first;
+	t_stack	*last;
 
-    if (!lst || !*lst)
-        return 0;
-    first_node = *lst;
-    if (first_node->before)
-        return 0;
-    last_node = *lst;
-    while (last_node->next)
-        last_node = last_node->next;
-    if (last_node == first_node)
-        return 0;
-    last_node->next = first_node;
-    *lst = first_node->next;
-    (*lst)->before = NULL;
-    first_node->next = NULL;
-    first_node->before = last_node;
+	if (!b || !*b || !(*b)->next)
+		return 0;
+	first = *b;
+	*b = (*b)->next;
+	last = *b;
+	while (last->next)
+		last = last->next;
+	last->next = first;
+	first->next = NULL;
     (*operation_amount)++;
+	ft_putendl_fd("rb", 1);
     return 1;
 }
 
-/**
- * The last element goes to the first position.
- */
-int rrb(t_stack **lst, int *operation_amount)
+int	rrb(t_stack **b, int *operation_amount )
 {
-    t_stack *last_node;
-    t_stack *first_node;
+	t_stack	*cur;
+	t_stack	*prev;
 
-    if (!lst || !*lst)
-        return 0;
-    first_node = *lst;
-    if (first_node->before)
-        return 0;
-    last_node = *lst;
-    while (last_node->next)
-        last_node = last_node->next;
-    if (last_node == first_node)
-        return 0;
-    last_node->before->next = NULL;
-    first_node->before = last_node;
-    last_node->next = first_node;
-    last_node->before = NULL;
-    *lst = last_node;
+	if (!b || !*b || !(*b)->next)
+		return 0;
+	prev = NULL;
+	cur = *b;
+	while (cur->next)
+	{
+		prev = cur;
+		cur = cur->next;
+	}
+	prev->next = NULL;
+	cur->next = *b;
+	*b = cur;
     (*operation_amount)++;
+	ft_putendl_fd("rrb", 1);
     return 1;
 }

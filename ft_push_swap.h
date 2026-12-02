@@ -6,7 +6,7 @@
 /*   By: arozados <arozados@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 20:05:55 by jcervera          #+#    #+#             */
-/*   Updated: 2026/11/10 00:00:00 by jcervera         ###   ########.fr       */
+/*   Updated: 2026/12/02 11:29:23 by arozados         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,11 +52,12 @@ typedef struct s_move
  * @fwd: Rotates the stack upwards (top goes to the bottom): ra or rb.
  * @bwd: Rotates the stack downwards (bottom goes to the top): rra or rrb.
  */
-typedef struct s_rot_fn
+typedef struct s_rot_utils
 {
-	void	(*fwd)(t_stack **);
-	void	(*bwd)(t_stack **);
-}	t_rot_fn;
+	void	(*fwd)(t_stack **, int *);
+	void	(*bwd)(t_stack **,int *);
+	int 	*moves_amount;
+}	t_rot_utils;
 
 /* Stack utilities */
 
@@ -123,7 +124,7 @@ int		target_b_index(t_stack *b, int value);
  * @param fn     Rotation functions to use: fn.fwd (ra/rb), fn.bwd (rra/rrb).
  * @return       Nothing. Emits the rotation operations as a side effect.
  */
-void	move_to_top(t_stack **stack, int index, int size, t_rot_fn fn);
+void	move_to_top(t_stack **stack, int index, int size, t_rot_utils fn);
 
 /**
  * Finds the cheapest element of A to push onto B. For each element the
@@ -209,14 +210,5 @@ int		rb(t_stack **lst, int *operation_amount);
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
 int		rrb(t_stack **lst, int *operation_amount);
-
-/* Moves the last node of A to the top of A. */
-void	rra(t_stack **a);
-
-/* Moves the first node of B to the bottom of B. */
-void	rb(t_stack **b);
-
-/* Moves the last node of B to the top of B. */
-void	rrb(t_stack **b);
 
 #endif

@@ -21,20 +21,19 @@
  * @param b  Address of the head of stack B.
  * @return   Nothing. Emits rb/rrb and pa operations as a side effect.
  */
-static void	unload_b(t_stack **a, t_stack **b)
+static void	unload_b(t_stack **a, t_stack **b, t_rot_utils	utils)
 {
-	t_rot_fn	fn;
 	int			size_b;
 
 	size_b = lstsize(*b);
 	if (size_b > 0)
 	{
-		fn.fwd = rb;
-		fn.bwd = rrb;
-		move_to_top(b, max_index(*b), size_b, fn);
+		utils.fwd = rb;
+		utils.bwd = rrb;
+		move_to_top(b, max_index(*b), size_b, utils);
 	}
 	while (*b)
-		pa(a, b);
+		pa(a, b,utils.moves_amount);
 }
 
 t_stack	*selection_sort(t_stack **a, t_stack **b, int *operation_amount)
@@ -42,21 +41,22 @@ t_stack	*selection_sort(t_stack **a, t_stack **b, int *operation_amount)
 	int			size_a;
 	int			size_b;
 	t_move		best;
-	t_rot_fn	fn;
+	t_rot_utils	utils;
 
+	utils.moves_amount=operation_amount;
 	while (*a)
 	{
 		size_a = lstsize(*a);
 		size_b = lstsize(*b);
 		best = find_best_move(*a, *b, size_a, size_b);
-		fn.fwd = ra;
-		fn.bwd = rra;
-		move_to_top(a, best.idx_a, size_a, fn);
-		fn.fwd = rb;
-		fn.bwd = rrb;
-		move_to_top(b, best.target_b, size_b, fn);
-		pb(a, b);
+		utils.fwd = ra;
+		utils.bwd = rra;
+		move_to_top(a, best.idx_a, size_a, utils);
+		utils.fwd = rb;
+		utils.bwd = rrb;
+		move_to_top(b, best.target_b, size_b, utils);
+		pb(a, b,operation_amount);
 	}
-	unload_b(a, b);
+	unload_b(a, b, utils);
 	return (*a);
 }

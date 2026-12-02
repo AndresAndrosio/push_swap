@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   move_utils.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jcervera <jcervera@student.42madrid.com    +#+  +:+       +#+        */
+/*   By: arozados <arozados@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 00:00:00 by jcervera          #+#    #+#             */
-/*   Updated: 2026/11/10 00:00:00 by jcervera         ###   ########.fr       */
+/*   Updated: 2026/12/02 11:30:46 by arozados         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_push_swap.h"
 
-void	move_to_top(t_stack **stack, int index, int size, t_rot_fn fn)
+void	move_to_top(t_stack **stack, int index, int size, t_rot_utils utils)
 {
 	int	back;
 
@@ -20,12 +20,12 @@ void	move_to_top(t_stack **stack, int index, int size, t_rot_fn fn)
 	if (index <= back)
 	{
 		while (index-- > 0)
-			fn.fwd(stack);
+			utils.fwd(stack, utils.moves_amount);
 	}
 	else
 	{
 		while (back-- > 0)
-			fn.bwd(stack);
+			utils.bwd(stack, utils.moves_amount);
 	}
 }
 
