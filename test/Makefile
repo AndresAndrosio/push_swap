@@ -1,6 +1,6 @@
 
 TESTS = test_sa test_pa test_ra test_rra test_sb test_pb test_rb test_rrb \
-        test_selection_sort
+        test_selection_sort test_arg_checker test_arg_parser
 
 CC = cc
 CFLAGS = -Wall -Wextra -Werror -Wno-return-type -g -I.. -I../libft
@@ -14,6 +14,11 @@ SELECTION_SRCS = ../selection_sort.c \
                  ../lst_funcs/lstsize.c \
 				 ../move_utils.c \
 				 ../cost_utils.c
+              ../lst_funcs/add_node.c \
+			  ../lst_funcs/lstsize.c \
+			  ../lst_funcs/clear_lst.c
+
+COMMON_SRCS += $(wildcard ../arg_funcs/*.c)
 
 LIBFT = ../libft/libft.a
 
@@ -30,6 +35,8 @@ test: $(TESTS)
 	./test_pb
 	./test_rb
 	./test_rrb
+	./test_arg_checker
+	./test_arg_parser
 	./test_selection_sort
 
 test_sa test_pa test_ra test_rra test_sb test_pb test_rb test_rrb: %: %.c $(COMMON_SRCS) $(HEADERS) $(LIBFT)
@@ -37,6 +44,12 @@ test_sa test_pa test_ra test_rra test_sb test_pb test_rb test_rrb: %: %.c $(COMM
 
 test_selection_sort: test_selection_sort.c $(COMMON_SRCS) $(SELECTION_SRCS) $(HEADERS) $(LIBFT)
 	$(CC) $(CFLAGS) $< $(COMMON_SRCS) $(SELECTION_SRCS) $(LIBFT) -o $@
+
+test_arg_checker: test_arg_checker.c $(COMMON_SRCS) $(HEADERS) $(LIBFT)
+	$(CC) $(CFLAGS) $< $(COMMON_SRCS) $(LIBFT) -o $@
+
+test_arg_parser: test_arg_parser.c $(COMMON_SRCS) $(HEADERS) $(LIBFT)
+	$(CC) $(CFLAGS) $< $(COMMON_SRCS) $(LIBFT) -o $@
 
 $(LIBFT):
 	$(MAKE) -C ../libft
@@ -46,7 +59,7 @@ clean:
 	$(RM) ../libft/*.o
 
 fclean: clean
-	$(MAKE) -C ../libft fclean
+	$(RM) $(LIBFT)
 
 re: fclean all
 
