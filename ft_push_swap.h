@@ -6,7 +6,7 @@
 /*   By: arozados <arozados@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 20:05:55 by jcervera          #+#    #+#             */
-/*   Updated: 2026/12/02 11:29:23 by arozados         ###   ########.fr       */
+/*   Updated: 2026/12/02 12:09:48 by arozados         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,8 +54,8 @@ typedef struct s_move
  */
 typedef struct s_rot_utils
 {
-	void	(*fwd)(t_stack **, int *);
-	void	(*bwd)(t_stack **,int *);
+	int		(*fwd)(t_stack **, int *);
+	int		(*bwd)(t_stack **,int *);
 	int 	*moves_amount;
 }	t_rot_utils;
 
