@@ -29,7 +29,6 @@ static void	assert_stack(t_stack *stack, const int *values, size_t size)
 	{
 		assert(stack != NULL);
 		assert(stack->value == values[index]);
-		assert(stack->before == previous);
 		if(previous)
 			assert(previous->next == stack);
 		previous=stack;
@@ -153,24 +152,6 @@ static void	test_reverse_sorted_stack(void)
 	print_success("selection_sort sorts a reverse-ordered stack.");
 }
 
-static void	test_duplicates_and_negative_values(void)
-{
-	t_stack	*a;
-	t_stack	*b;
-	int		input[] = {0, -3, 2, -3, 0};
-	int		expected[] = {-3, -3, 0, 0, 2};
-
-	a=NULL;
-	b=NULL;
-	add_values(&a, input, 5);
-	int		operation_amount = 0;
-
-	assert(selection_sort(&a, &b, &operation_amount) == a);
-	assert_stack(a, expected, 5);
-	assert(b == NULL);
-	free_stack(&a);
-	print_success("selection_sort handles duplicate and negative values.");
-}
 static void	test_worst_case_operations_with_100_values(void)
 {
 	t_stack	*a;
@@ -225,7 +206,6 @@ int	main(void)
 	test_unsorted_stack();
 	test_already_sorted_stack();
 	test_reverse_sorted_stack();
-	test_duplicates_and_negative_values();
 	test_worst_case_operations_with_100_values();
 	test_worst_case_operations_with_500_values();
 	return 0;

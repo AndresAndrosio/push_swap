@@ -6,54 +6,57 @@
 /*   By: arozados <arozados@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 20:05:28 by jcervera          #+#    #+#             */
-/*   Updated: 2026/11/05 21:32:28 by jcervera         ###   ########.fr       */
+/*   Updated: 2026/11/10 00:00:00 by jcervera         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_push_swap.h"
-
-t_stack	*find_min(t_stack *stack)
+/**
+ * Moves everything from B back to A. First rotates B so its maximum is
+ * on top, then applies pa until B is empty. Since B is descending,
+ * A ends up in ascending order.
+ * Static: only used inside this file.
+ *
+ * @param a  Address of the head of stack A.
+ * @param b  Address of the head of stack B.
+ * @return   Nothing. Emits rb/rrb and pa operations as a side effect.
+ */
+static void	unload_b(t_stack **a, t_stack **b, t_rot_utils	utils)
 {
-	t_stack	*min;
-	t_stack	*next;
+	int			size_b;
 
-	if (stack == NULL)
-		return (NULL);
-	min = stack;
-	next = stack->next;
-	while (next != NULL)
+	size_b = lstsize(*b);
+	if (size_b > 0)
 	{
-		if (min->value > next->value)
-			min = next;
-		next = next->next;
+		utils.fwd = rb;
+		utils.bwd = rrb;
+		move_to_top(b, max_index(*b), size_b, utils);
 	}
-	return (min);
+	while (*b)
+		pa(a, b,utils.moves_amount);
 }
 
 t_stack	*selection_sort(t_stack **a, t_stack **b, int *operation_amount)
 {
-	t_stack	*min;
-	int		i;
-	int		total_size;
+	int			size_a;
+	int			size_b;
+	t_move		best;
+	t_rot_utils	utils;
 
-	i = 0;
-	total_size = lstsize(*a);
-	while (i < total_size)
+	utils.moves_amount=operation_amount;
+	while (*a)
 	{
-		min = find_min(*a);
-		while (*a != min)
-		{
-			ra(a,operation_amount);
-			ft_putendl_fd("ra",1);
-		}
-		pb(a, b, operation_amount);
-		ft_putendl_fd("pb",1);
-		i++;
+		size_a = lstsize(*a);
+		size_b = lstsize(*b);
+		best = find_best_move(*a, *b, size_a, size_b);
+		utils.fwd = ra;
+		utils.bwd = rra;
+		move_to_top(a, best.idx_a, size_a, utils);
+		utils.fwd = rb;
+		utils.bwd = rrb;
+		move_to_top(b, best.target_b, size_b, utils);
+		pb(a, b,operation_amount);
 	}
-	while (*b != NULL)
-	{
-		pa(a, b,operation_amount);
-		ft_putendl_fd("pa",1);
-	}
+	unload_b(a, b, utils);
 	return (*a);
 }

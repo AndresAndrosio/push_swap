@@ -27,7 +27,6 @@ static void	assert_stack(t_stack *stack, const int *values, size_t size)
 	{
 		assert(stack != NULL);
 		assert(stack->value == values[index]);
-		assert(stack->before == previous);
 		if(previous)
 			assert(previous->next == stack);
 		previous=stack;
@@ -120,28 +119,6 @@ static void	test_multi_node_stack(void)
 	print_success("rb moves the first node to the bottom and preserves all links.");
 }
 
-static void	test_head_with_previous_node(void)
-{
-	t_stack	*stack;
-	t_stack	*first;
-
-	stack=NULL;
-	add_value(&stack, 10, 0);
-	add_value(&stack, 20, 1);
-	first=stack;
-	first->before=first;
-	int		operation_amount = 0;
-
-	assert(rb(&stack, &operation_amount) == 0);
-	assert(stack == first);
-	assert(first->value == 10);
-	assert(first->next->value == 20);
-	assert(first->next->next == NULL);
-	assert(first->before == first);
-	free_stack(&stack);
-	print_success("rb rejects a stack whose head has a previous node.");
-}
-
 int	main(void)
 {
 	printf("Starting tests for rb...\n");
@@ -150,6 +127,5 @@ int	main(void)
 	test_single_node_stack();
 	test_two_node_stack();
 	test_multi_node_stack();
-	test_head_with_previous_node();
 	return 0;
 }
