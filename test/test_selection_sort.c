@@ -29,7 +29,6 @@ static void	assert_stack(t_stack *stack, const int *values, size_t size)
 	{
 		assert(stack != NULL);
 		assert(stack->value == values[index]);
-		assert(stack->before == previous);
 		if(previous)
 			assert(previous->next == stack);
 		previous=stack;

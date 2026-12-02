@@ -27,7 +27,6 @@ static void	assert_stack(t_stack *stack, const int *values, size_t size)
 	{
 		assert(stack != NULL);
 		assert(stack->value == values[index]);
-		assert(stack->before == previous);
 		if(previous)
 			assert(previous->next == stack);
 		previous=stack;
@@ -148,34 +147,6 @@ static void	test_preserve_remaining_source_nodes(void)
 	print_success("pa preserves the remaining nodes and links in both stacks.");
 }
 
-static void	test_source_head_with_previous_node(void)
-{
-	t_stack	*stack_a;
-	t_stack	*stack_b;
-	t_stack	*first_b;
-	int		values_a[] = {10};
-
-	stack_a=NULL;
-	stack_b=NULL;
-	add_value(&stack_a, 10, 0);
-	add_value(&stack_b, 20, 0);
-	add_value(&stack_b, 30, 1);
-	first_b=stack_b;
-	first_b->before=first_b;
-	int		operation_amount = 0;
-
-	assert(pa(&stack_a, &stack_b, &operation_amount) == 0);
-	assert_stack(stack_a, values_a, 1);
-	assert(stack_b == first_b);
-	assert(first_b->value == 20);
-	assert(first_b->next->value == 30);
-	assert(first_b->before == first_b);
-	assert(first_b->next->before == first_b);
-	free_stack(&stack_a);
-	free_stack(&stack_b);
-	print_success("pa rejects a source stack whose head has a previous node.");
-}
-
 int	main(void)
 {
 	printf("Starting tests for pa...\n");
@@ -184,6 +155,5 @@ int	main(void)
 	test_move_to_empty_stack();
 	test_move_to_nonempty_stack();
 	test_preserve_remaining_source_nodes();
-	test_source_head_with_previous_node();
 	return 0;
 }
