@@ -8,15 +8,13 @@ RM = rm -f
 
 COMMON_SRCS = ../movements/a.c \
               ../movements/b.c \
-              ../lst_funcs/add_node.c
+              ../lst_funcs/add_node.c \
+              ../lst_funcs/clear_lst.c
 
 SELECTION_SRCS = ../selection_sort.c \
                  ../lst_funcs/lstsize.c \
-				 ../move_utils.c \
-				 ../cost_utils.c
-              ../lst_funcs/add_node.c \
-			  ../lst_funcs/lstsize.c \
-			  ../lst_funcs/clear_lst.c
+                 ../move_utils.c \
+                 ../cost_utils.c
 
 COMMON_SRCS += $(wildcard ../arg_funcs/*.c)
 

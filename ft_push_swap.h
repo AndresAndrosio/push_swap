@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_push_swap.h                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: arozados <arozados@student.42madrid.com    +#+  +:+       +#+        */
+/*   By: jcervera <jcervera@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 20:05:55 by jcervera          #+#    #+#             */
-/*   Updated: 2026/12/02 12:09:48 by arozados         ###   ########.fr       */
+/*   Updated: 2026/12/05 23:05:11 by jcervera         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,8 +16,9 @@
 # include <fcntl.h>
 # include <stdlib.h>
 # include <unistd.h>
+# include <limits.h>
 # include "libft.h"
-#include <limits.h>
+
 /**
  * Node of a stack, implemented as a singly linked list.
  * The head of the list is the top of the stack.
@@ -56,26 +57,30 @@ typedef struct s_move
 typedef struct s_rot_utils
 {
 	int		(*fwd)(t_stack **, int *);
-	int		(*bwd)(t_stack **,int *);
-	int 	*moves_amount;
+	int		(*bwd)(t_stack **, int *);
+	int		*moves_amount;
 }	t_rot_utils;
-/* arg utilities*/
+
+/* arg utilities */
 
 /**
  * Indicate whether the received arguments are valid.
  * Print 'Error' when its necessary
  * @return 1: if everything is right. 0: if something has gone wrong.
  */
-int check_arg(int argc,char *argv[]);
+int		check_arg(int argc, char *argv[]);
 
-t_stack **parser(int argc,char *argv[],t_stack **a);
+t_stack	**parser(int argc, char *argv[], t_stack **a);
 /**
  * Convert a string to a long integer.
  * @param begin_at: pointer to the beginning of the string
- * @param end_at: pointer to the next character after the last character of the string
+ * @param end_at: pointer to the next character after the last character
+ *                of the string
  * @return long: the converted long integer
  */
-long strtolong(char *begin_at,char *end_at);
+long	strtolong(char *begin_at, char *end_at);
+
+char	*next_num(char *str, char **begin_at);
 
 /**
  * this function check if argv contain only spaces or is empty
@@ -85,44 +90,51 @@ long strtolong(char *begin_at,char *end_at);
  * @param i_char: the index of the character to start checking
  * @return 1: argv contain only spaces or is empty, 0: argv contain
  */
-int find_num_in_argv(char *argv[],long num,int i_arg,int i_char);
+int		find_num_in_argv(char *argv[], long num, int i_arg, int i_char);
 
-/** 
+/**
  * Check if argv contain prohibited characters.
  * @param argc: amount of arguments
  * @param argv: arguments
- * @return 1: argv contain prohibited characters, 0: argv contain only allowed characters
+ * @return 1: argv contain prohibited characters,
+ *         0: argv contain only allowed characters
  */
-int contain_prohibit_char(int argc,const char *argv[]);
+int		contain_prohibit_char(int argc, const char *argv[]);
 
 /**
- * Check if argv contain wrong numbers like: - -1231-2, - +21343, + +-21314, --1231, -+21343, ++-21314 + -
+ * Check if argv contain wrong numbers like: - -1231-2, - +21343, + +-21314,
+ * --1231, -+21343, ++-21314 + -
  * @param argc: amount of arguments
  * @param argv: arguments
- * @return char*: when argv contain wrong numbers like: - -1231-2 - +21343 + +-21314 --1231 -+21343 ++-21314 + -
- * NULL: when argv contain good numbers like: -1234 or +1234 [no space and only one sign and before sign atleast one space firtst element is not included]
+ * @return char*: when argv contain wrong numbers like: - -1231-2 - +21343
+ *         + +-21314 --1231 -+21343 ++-21314 + -
+ *         NULL: when argv contain good numbers like: -1234 or +1234
+ *         [no space and only one sign and before sign atleast one space
+ *         firtst element is not included]
  */
-char * wrong_number_format(int argc,char *argv[]);
+char	*wrong_number_format(int argc, char *argv[]);
 
 /**
  * check if argv contain only int numbers.
- * @return 1: argv contain only int numbers, 0: argv contain a number bigger than INT_MAX or smaller than INT_MIN
+ * @return 1: argv contain only int numbers, 0: argv contain a number bigger
+ *         than INT_MAX or smaller than INT_MIN
  */
-int have_only_int_nums(int argc,char *argv[]);
+int		have_only_int_nums(int argc, char *argv[]);
 /**
  * Check if argv contain duplicated numbers.
  * @param argc: amount of arguments
  * @param argv: arguments
  * @return 1: argv contain duplicated numbers, 0: argv contain unique numbers
  */
-int number_duplicated(int argc,char *argv[]);
+int		number_duplicated(int argc, char *argv[]);
 /**
  * Check if argv contain only empty arguments.
  * @param argc: amount of arguments
  * @param argv: arguments
- * @return 1: argv contain only empty arguments, 0: argv contain at least one non-empty argument
+ * @return 1: argv contain only empty arguments,
+ *         0: argv contain at least one non-empty argument
  */
-int is_empty_arg(int argc,char *argv[]);
+int		is_empty_arg(int argc, char *argv[]);
 
 /* Stack utilities */
 
@@ -133,14 +145,14 @@ int is_empty_arg(int argc,char *argv[]);
 * @return -1: it wasn't complete successfully or the index where it was add.
 *
 */
-ssize_t add_node(t_stack **lst,int value);
+ssize_t	add_node(t_stack **lst, int value);
 
 /**
  * Free all the nodes in a linked list and set the pointer to NULL.
  * @param lst pointer to the head of the linked list
  * @return 1: the list was cleared successfully
  */
-int clear_lst(t_stack **lst);
+int		clear_lst(t_stack **lst);
 
 /* Returns the number of nodes in a stack. */
 int		lstsize(t_stack *stack);
@@ -215,13 +227,32 @@ t_move	find_best_move(t_stack *a, t_stack *b, int size_a, int size_b);
 /* Sorting algorithms */
 
 /**
-* Sorts stack A using stack B as auxiliary storage. 
+* Sorts stack A using stack B as auxiliary storage.
 * @param a pointer to stack A
 * @param b pointer to stack B
-* @param operation_amount pointer to the number of operations that has been done in the process of sorting.
+* @param operation_amount pointer to the number of operations that has been
+*        done in the process of sorting.
 * @return pointer to the sorted stack A
 */
 t_stack	*selection_sort(t_stack **a, t_stack **b, int *operation_amount);
+
+/**
+ * Sorts stack A with LSD radix sort on normalized indexes (0..n-1).
+ * Replaces each value with its rank in the stack.
+ * @return pointer to the sorted stack A, or NULL on malloc failure
+ */
+t_stack	*radix_sort(t_stack **a, t_stack **b, int *op_amount);
+
+/**
+ * Sorts a stack of up to 5 elements (<= 3 ops for 3, <= 12 for 5).
+ * @return pointer to the sorted stack A
+ */
+t_stack	*sort_small(t_stack **a, t_stack **b, int *op_amount);
+
+/**
+ * @return 1: stack is in ascending order (or empty), 0: otherwise
+ */
+int		is_sorted(t_stack *stack);
 
 /* Stack operations */
 
@@ -253,21 +284,21 @@ int		pb(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
  * @param lst_b stack B
  * @return 0: fail (NULL params, empty B, etc) 1: success
  */
-int pa(t_stack **lst_a ,t_stack **lst_b, int *operation_amount);
+int		pa(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
 
 /**
  * Moves the first element to the last position
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int ra(t_stack **lst, int *operation_amount);
+int		ra(t_stack **lst, int *operation_amount);
 
 /**
  * The last element go to first position
  * @param lst a list
  * @return 0:fail (NULL params, its not the first element, etc) 1:sucess
  */
-int rra(t_stack **lst, int *operation_amount);
+int		rra(t_stack **lst, int *operation_amount);
 
 /**
  * Moves the first element to the last position
