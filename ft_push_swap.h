@@ -249,6 +249,24 @@ t_move				find_best_move(t_stack *a, t_stack *b, int size_a,
 t_stack				*selection_sort(t_stack **a, t_stack **b,
 						int *operation_amount);
 
+/**
+ * Sorts stack A with LSD radix sort on normalized indexes (0..n-1).
+ * Replaces each value with its rank in the stack.
+ * @return pointer to the sorted stack A, or NULL on malloc failure
+ */
+t_stack				*radix_sort(t_stack **a, t_stack **b, int *op_amount);
+
+/**
+ * Sorts a stack of up to 5 elements (<= 3 ops for 3, <= 12 for 5).
+ * @return pointer to the sorted stack A
+ */
+t_stack				*sort_small(t_stack **a, t_stack **b, int *op_amount);
+
+/**
+ * @return 1: stack is in ascending order (or empty), 0: otherwise
+ */
+int					is_sorted(t_stack *stack);
+
 /* Stack operations */
 
 /**

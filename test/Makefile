@@ -36,6 +36,8 @@ test: $(TESTS)
 	./test_check_numbers
 	./test_convert_args_to_stack
 	./test_selection_sort
+	$(MAKE) -C ..
+	./test_push_swap.sh
 
 test_sa test_pa test_ra test_rra test_sb test_pb test_rb test_rrb: %: %.c $(COMMON_SRCS) $(HEADERS) $(LIBFT)
 	$(CC) $(CFLAGS) $< $(COMMON_SRCS) $(LIBFT) -o $@

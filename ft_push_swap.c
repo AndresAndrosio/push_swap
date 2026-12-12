@@ -12,6 +12,19 @@
 
 #include "ft_push_swap.h"
 
+static int	is_strategy(char *strategy, char *name)
+{
+	return (ft_strncmp(strategy, name, ft_strlen(name) + 1) == 0);
+}
+
+static void	sort_adaptive(t_stack **a, t_stack **b, int *operation_amount)
+{
+	if (lstsize(*a) <= 5)
+		sort_small(a, b, operation_amount);
+	else if (!radix_sort(a, b, operation_amount))
+		ft_putendl_fd("Error", 2);
+}
+
 static void	execute_sorting(char *strategy, t_stack **a)
 {
 	t_stack	*b;
@@ -19,14 +32,20 @@ static void	execute_sorting(char *strategy, t_stack **a)
 
 	b = NULL;
 	operation_amount = 0;
-	if (ft_strncmp(strategy, "--simple", ft_strlen("--simple") + 1) == 0)
+	if (is_sorted(*a))
+		return ;
+	if (is_strategy(strategy, "--simple"))
 		selection_sort(a, &b, &operation_amount);
-	if (ft_strncmp(strategy, "--medium", ft_strlen("--medium") + 1) == 0)
+	else if (is_strategy(strategy, "--medium"))
 		write(1, "medium execution", ft_strlen("medium execution"));
-	if (ft_strncmp(strategy, "--complex", ft_strlen("--complex") + 1) == 0)
-		write(1, "complex execution", ft_strlen("complex execution"));
-	if (ft_strncmp(strategy, "--adaptive", ft_strlen("--adaptive") + 1) == 0)
-		write(1, "complex adaptive", ft_strlen("complex adaptive"));
+	else if (is_strategy(strategy, "--complex"))
+	{
+		if (!radix_sort(a, &b, &operation_amount))
+			ft_putendl_fd("Error", 2);
+	}
+	else
+		sort_adaptive(a, &b, &operation_amount);
+	clear_lst(&b);
 }
 
 int	main(int argc, char *argv[])
@@ -47,5 +66,6 @@ int	main(int argc, char *argv[])
 		execute_sorting(argv[1], &a);
 	else
 		execute_sorting("--adaptive", &a);
+	clear_lst(&a);
 	return (0);
 }

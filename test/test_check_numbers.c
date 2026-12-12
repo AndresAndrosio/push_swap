@@ -68,6 +68,16 @@ static void	test_strategy_without_numbers(void)
 	print_success("check_numbers rejects a missing number array after a strategy.");
 }
 
+static void	test_negative_after_positive_argument(void)
+{
+	char *argv[] = {"push_swap", "1", "-2", NULL};
+	char *spaced[] = {"push_swap", "1 ", "+2", NULL};
+
+	assert_check_numbers(3, argv, 1);
+	assert_check_numbers(3, spaced, 1);
+	print_success("check_numbers checks the sign format of each argument alone.");
+}
+
 /* Invalid number formats */
 
 static void	test_consecutive_opposite_signs(void)
@@ -315,6 +325,7 @@ int	main(void)
 
 	test_consecutive_opposite_signs();
 	test_multiple_signs_before_number();
+	test_negative_after_positive_argument();
 	test_double_negative_sign();
 	test_signs_without_spaces();
 	test_numbers_without_separators();

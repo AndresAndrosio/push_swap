@@ -33,7 +33,7 @@ static void	unload_b(t_stack **a, t_stack **b, t_rot_utils	utils)
 		move_to_top(b, max_index(*b), size_b, utils);
 	}
 	while (*b)
-		pa(a, b,utils.moves_amount);
+		pa(a, b, utils.moves_amount);
 }
 
 t_stack	*selection_sort(t_stack **a, t_stack **b, int *operation_amount)
@@ -43,7 +43,7 @@ t_stack	*selection_sort(t_stack **a, t_stack **b, int *operation_amount)
 	t_move		best;
 	t_rot_utils	utils;
 
-	utils.moves_amount=operation_amount;
+	utils.moves_amount = operation_amount;
 	while (*a)
 	{
 		size_a = lstsize(*a);
@@ -55,7 +55,7 @@ t_stack	*selection_sort(t_stack **a, t_stack **b, int *operation_amount)
 		utils.fwd = rb;
 		utils.bwd = rrb;
 		move_to_top(b, best.target_b, size_b, utils);
-		pb(a, b,operation_amount);
+		pb(a, b, operation_amount);
 	}
 	unload_b(a, b, utils);
 	return (*a);
