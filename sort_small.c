@@ -23,6 +23,32 @@ int	is_sorted(t_stack *stack)
 	return (1);
 }
 
+/**
+ * Disorder is the share of pairs that are in the wrong order.
+ * @return 1: disorder is below 20%, 0: otherwise
+ */
+int	is_mostly_sorted(t_stack *stack)
+{
+	t_stack	*next;
+	long	inversions;
+	long	pairs;
+
+	inversions = 0;
+	pairs = 0;
+	while (stack != NULL)
+	{
+		next = stack->next;
+		while (next != NULL)
+		{
+			inversions += (stack->value > next->value);
+			pairs++;
+			next = next->next;
+		}
+		stack = stack->next;
+	}
+	return (inversions * 5 < pairs);
+}
+
 static int	min_index(t_stack *stack)
 {
 	int	idx;

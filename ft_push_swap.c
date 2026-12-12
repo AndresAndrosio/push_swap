@@ -17,10 +17,16 @@ static int	is_strategy(char *strategy, char *name)
 	return (ft_strncmp(strategy, name, ft_strlen(name) + 1) == 0);
 }
 
+/*
+ * Picks the algorithm that needs fewer operations. Radix only wins on big
+ * inputs (more than ADAPTIVE_RADIX_MIN) that are far from sorted.
+ */
 static void	sort_adaptive(t_stack **a, t_stack **b, int *operation_amount)
 {
 	if (lstsize(*a) <= 5)
 		sort_small(a, b, operation_amount);
+	else if (lstsize(*a) <= ADAPTIVE_RADIX_MIN || is_mostly_sorted(*a))
+		selection_sort(a, b, operation_amount);
 	else if (!radix_sort(a, b, operation_amount))
 		ft_putendl_fd("Error", 2);
 }

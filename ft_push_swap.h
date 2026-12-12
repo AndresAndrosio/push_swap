@@ -18,6 +18,7 @@
 # include <limits.h>
 # include <stdlib.h>
 # include <unistd.h>
+# define ADAPTIVE_RADIX_MIN 800
 /**
  * Node of a stack, implemented as a singly linked list.
  * The head of the list is the top of the stack.
@@ -266,6 +267,11 @@ t_stack				*sort_small(t_stack **a, t_stack **b, int *op_amount);
  * @return 1: stack is in ascending order (or empty), 0: otherwise
  */
 int					is_sorted(t_stack *stack);
+
+/**
+ * @return 1: less than 20% of the pairs are in the wrong order, 0: otherwise
+ */
+int					is_mostly_sorted(t_stack *stack);
 
 /* Stack operations */
 

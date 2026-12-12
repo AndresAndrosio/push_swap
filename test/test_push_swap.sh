@@ -60,6 +60,28 @@ check_sort()
 	fi
 }
 
+count_ops()
+{
+	$BIN $1 $2 | grep -c .
+}
+
+# --adaptive ($1: numbers) must not need more operations than strategy $2
+check_adaptive()
+{
+	[ "$(count_ops --adaptive "$1")" -le "$(count_ops $2 "$1")" ] \
+		|| fail "adaptive worse than $2 [$(echo $1 | wc -w) numbers]"
+}
+
+# sorted numbers with a few pairs swapped
+nearly_sorted()
+{
+	awk -v n="$1" 'BEGIN { srand(7); for (i = 0; i < n; i++) v[i] = i
+		for (k = 0; k < n / 20; k++) {
+			i = int(rand() * n); j = int(rand() * n)
+			t = v[i]; v[i] = v[j]; v[j] = t }
+		for (i = 0; i < n; i++) printf "%d ", v[i] }'
+}
+
 permutations()
 {
 	awk -v k="$1" 'function p(pre, used, len,    i) {
@@ -100,6 +122,14 @@ EOF
 		[ "$($BIN $flag $bad 2>&1 >/dev/null)" = Error ] || fail "no Error [$flag] [$bad]"
 	done
 done
+
+for size in 6 100 500; do
+	check_adaptive "$(random_numbers $size 42)" --simple
+done
+check_adaptive "$(random_numbers 1000 42)" --complex
+check_adaptive "$(nearly_sorted 1000)" --simple
+check_sort --adaptive "$(nearly_sorted 1000)"
+check_sort --adaptive "$(random_numbers 1000 42)"
 
 if command -v valgrind >/dev/null 2>&1; then
 	for flag in "" --complex --simple; do
