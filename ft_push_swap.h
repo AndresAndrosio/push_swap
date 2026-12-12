@@ -6,18 +6,18 @@
 /*   By: arozados <arozados@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 20:05:55 by jcervera          #+#    #+#             */
-/*   Updated: 2026/12/02 12:09:48 by arozados         ###   ########.fr       */
+/*   Updated: 2026/12/11 03:22:14 by arozados         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef FT_PUSH_SWAP_H
 # define FT_PUSH_SWAP_H
 
+# include "libft.h"
 # include <fcntl.h>
+# include <limits.h>
 # include <stdlib.h>
 # include <unistd.h>
-# include "libft.h"
-#include <limits.h>
 /**
  * Node of a stack, implemented as a singly linked list.
  * The head of the list is the top of the stack.
@@ -31,7 +31,7 @@ typedef struct s_stack
 	int				value;
 	struct s_stack	*next;
 	struct s_stack	*before;
-}	t_stack;
+}					t_stack;
 
 /**
  * Result of find_best_move: the cheapest element of A to push to B.
@@ -42,9 +42,9 @@ typedef struct s_stack
  */
 typedef struct s_move
 {
-	int	idx_a;
-	int	target_b;
-}	t_move;
+	int				idx_a;
+	int				target_b;
+}					t_move;
 
 /**
  * Pair of rotation functions for one stack, so the same code
@@ -55,10 +55,10 @@ typedef struct s_move
  */
 typedef struct s_rot_utils
 {
-	int		(*fwd)(t_stack **, int *);
-	int		(*bwd)(t_stack **,int *);
-	int 	*moves_amount;
-}	t_rot_utils;
+	int				(*fwd)(t_stack **, int *);
+	int				(*bwd)(t_stack **, int *);
+	int				*moves_amount;
+}					t_rot_utils;
 /* arg utilities*/
 
 /**
@@ -66,16 +66,27 @@ typedef struct s_rot_utils
  * Print 'Error' when its necessary
  * @return 1: if everything is right. 0: if something has gone wrong.
  */
-int check_arg(int argc,char *argv[]);
+int					check_numbers(int argc, char *argv[], int num_begin_at);
 
-t_stack **parser(int argc,char *argv[],t_stack **a);
+/**
+ * Check that argv[1] is one of the supported strategy options.
+ * @return 1 for a valid strategy, 0 when no strategy is specified
+ *         or argv[1] is not a valid strategy.
+ */
+int					check_strategy(int argc, char *argv[]);
+
+t_stack				**convert_args_to_stack(int argc, char *argv[],
+						t_stack **a,
+						int num_begin_at);
 /**
  * Convert a string to a long integer.
  * @param begin_at: pointer to the beginning of the string
- * @param end_at: pointer to the next character after the last character of the string
+
+ * @param end_at: pointer to the next character after the last character
+ *                of the string
  * @return long: the converted long integer
  */
-long strtolong(char *begin_at,char *end_at);
+long				strtolong(char *begin_at, char *end_at);
 
 /**
  * this function check if argv contain only spaces or is empty
@@ -85,65 +96,75 @@ long strtolong(char *begin_at,char *end_at);
  * @param i_char: the index of the character to start checking
  * @return 1: argv contain only spaces or is empty, 0: argv contain
  */
-int find_num_in_argv(char *argv[],long num,int i_arg,int i_char);
+int					find_num_in_argv(char *argv[], long num, int i_arg,
+						int i_char);
 
-/** 
+/**
  * Check if argv contain prohibited characters.
  * @param argc: amount of arguments
  * @param argv: arguments
- * @return 1: argv contain prohibited characters, 0: argv contain only allowed characters
+ * @return 1: argv contain prohibited characters,
+ *         0: argv contain only allowed characters
  */
-int contain_prohibit_char(int argc,const char *argv[]);
+int					contain_prohibit_char(int argc, const char *argv[],
+						int num_begin_at);
 
 /**
- * Check if argv contain wrong numbers like: - -1231-2, - +21343, + +-21314, --1231, -+21343, ++-21314 + -
+ * Check if argv contain wrong numbers like: - -1231-2, - +21343,
+ * + +-21314, --1231, -+21343, ++-21314 + -
  * @param argc: amount of arguments
  * @param argv: arguments
- * @return char*: when argv contain wrong numbers like: - -1231-2 - +21343 + +-21314 --1231 -+21343 ++-21314 + -
- * NULL: when argv contain good numbers like: -1234 or +1234 [no space and only one sign and before sign atleast one space firtst element is not included]
+ * @return char*: when argv contain wrong numbers like:
+ * - -1231-2 - +21343 + +-21314 --1231 -+21343 ++-21314 + -
+ * NULL: when argv contain good numbers like: -1234 or +1234
+ * [no space and only one sign and before sign at least one space]
  */
-char * wrong_number_format(int argc,char *argv[]);
+char				*wrong_number_format(int argc, char *argv[],
+						int num_begin_at);
 
 /**
  * check if argv contain only int numbers.
- * @return 1: argv contain only int numbers, 0: argv contain a number bigger than INT_MAX or smaller than INT_MIN
+ * @return 1: argv contain only int numbers,
+	0: argv contain a number bigger than INT_MAX or smaller than INT_MIN
  */
-int have_only_int_nums(int argc,char *argv[]);
+int					have_only_int_nums(int argc, char *argv[],
+						int num_begin_at);
 /**
  * Check if argv contain duplicated numbers.
  * @param argc: amount of arguments
  * @param argv: arguments
  * @return 1: argv contain duplicated numbers, 0: argv contain unique numbers
  */
-int number_duplicated(int argc,char *argv[]);
+int					number_duplicated(int argc, char *argv[], int num_begin_at);
 /**
  * Check if argv contain only empty arguments.
  * @param argc: amount of arguments
  * @param argv: arguments
- * @return 1: argv contain only empty arguments, 0: argv contain at least one non-empty argument
+ * @return 1: argv contain only empty arguments,
+	0: argv contain at least one non-empty argument
  */
-int is_empty_arg(int argc,char *argv[]);
+int					is_empty_arg(int argc, char *argv[], int num_begin_at);
 
 /* Stack utilities */
 
 /**
-* Create the first node or add a new node at the end of the linked list
-* @param lst list that will recieve a new node
-* @param value number, which will be owned by the new node
-* @return -1: it wasn't complete successfully or the index where it was add.
-*
-*/
-ssize_t add_node(t_stack **lst,int value);
+ * Create the first node or add a new node at the end of the linked list
+ * @param lst list that will recieve a new node
+ * @param value number, which will be owned by the new node
+ * @return -1: it wasn't complete successfully or the index where it was add.
+ *
+ */
+ssize_t				add_node(t_stack **lst, int value);
 
 /**
  * Free all the nodes in a linked list and set the pointer to NULL.
  * @param lst pointer to the head of the linked list
  * @return 1: the list was cleared successfully
  */
-int clear_lst(t_stack **lst);
+int					clear_lst(t_stack **lst);
 
 /* Returns the number of nodes in a stack. */
-int		lstsize(t_stack *stack);
+int					lstsize(t_stack *stack);
 
 /**
  * Computes how many rotations are needed to bring the element at
@@ -153,7 +174,7 @@ int		lstsize(t_stack *stack);
  * @param size   Number of elements in the stack.
  * @return       min(index, size - index): the cheapest number of rotations.
  */
-int		rotate_cost(int index, int size);
+int					rotate_cost(int index, int size);
 
 /**
  * Finds the position of the largest value in a stack.
@@ -162,7 +183,7 @@ int		rotate_cost(int index, int size);
  * @param b  Top node of the stack to search.
  * @return   Index of the maximum value (0 = top). On ties, the first one.
  */
-int		max_index(t_stack *b);
+int					max_index(t_stack *b);
 
 /**
  * Finds the closest smaller neighbour of `value`: the largest value in
@@ -173,7 +194,7 @@ int		max_index(t_stack *b);
  * @return       Index of that neighbour (0 = top), or -1 if every value
  *               in the stack is greater than or equal to `value`.
  */
-int		smaller_index(t_stack *b, int value);
+int					smaller_index(t_stack *b, int value);
 
 /**
  * Decides which position of B must be on top before pushing `value`,
@@ -181,10 +202,10 @@ int		smaller_index(t_stack *b, int value);
  *
  * @param b      Top node of stack B (may be NULL).
  * @param value  Value from A that is about to be pushed.
- * @return       0 if B is empty; the index of the smaller neighbour if one
+ * @return (0 if B is empty); the index of the smaller neighbour if one
  *               exists; otherwise the index of the maximum of B.
  */
-int		target_b_index(t_stack *b, int value);
+int					target_b_index(t_stack *b, int value);
 
 /**
  * Rotates a stack until the element at `index` is on top, using the
@@ -196,7 +217,8 @@ int		target_b_index(t_stack *b, int value);
  * @param fn     Rotation functions to use: fn.fwd (ra/rb), fn.bwd (rra/rrb).
  * @return       Nothing. Emits the rotation operations as a side effect.
  */
-void	move_to_top(t_stack **stack, int index, int size, t_rot_utils fn);
+void				move_to_top(t_stack **stack, int index, int size,
+						t_rot_utils fn);
 
 /**
  * Finds the cheapest element of A to push onto B. For each element the
@@ -210,18 +232,22 @@ void	move_to_top(t_stack **stack, int index, int size, t_rot_utils fn);
  * @return        A t_move with the chosen element's index in A (idx_a)
  *                and the index in B to bring to the top (target_b).
  */
-t_move	find_best_move(t_stack *a, t_stack *b, int size_a, int size_b);
+t_move				find_best_move(t_stack *a, t_stack *b, int size_a,
+						int size_b);
 
 /* Sorting algorithms */
 
 /**
-* Sorts stack A using stack B as auxiliary storage. 
-* @param a pointer to stack A
-* @param b pointer to stack B
-* @param operation_amount pointer to the number of operations that has been done in the process of sorting.
-* @return pointer to the sorted stack A
-*/
-t_stack	*selection_sort(t_stack **a, t_stack **b, int *operation_amount);
+ * Sorts stack A using stack B as auxiliary storage.
+ * @param a pointer to stack A
+ * @param b pointer to stack B
+
+ * @param operation_amount pointer to the number of operations done
+ *                         while sorting.
+ * @return pointer to the sorted stack A
+ */
+t_stack				*selection_sort(t_stack **a, t_stack **b,
+						int *operation_amount);
 
 /* Stack operations */
 
@@ -230,14 +256,14 @@ t_stack	*selection_sort(t_stack **a, t_stack **b, int *operation_amount);
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int		sa(t_stack **lst, int *operation_amount);
+int					sa(t_stack **lst, int *operation_amount);
 
 /**
  * Swaps the first two elements of stack B
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int		sb(t_stack **lst, int *operation_amount);
+int					sb(t_stack **lst, int *operation_amount);
 
 /**
  * Moves the first element of A to the first position of B
@@ -245,7 +271,7 @@ int		sb(t_stack **lst, int *operation_amount);
  * @param lst_b stack B
  * @return 0: fail (NULL params, empty A, etc) 1: success
  */
-int		pb(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
+int					pb(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
 
 /**
  * Moves the first element of B to the first position of A
@@ -253,34 +279,34 @@ int		pb(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
  * @param lst_b stack B
  * @return 0: fail (NULL params, empty B, etc) 1: success
  */
-int pa(t_stack **lst_a ,t_stack **lst_b, int *operation_amount);
+int					pa(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
 
 /**
  * Moves the first element to the last position
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int ra(t_stack **lst, int *operation_amount);
+int					ra(t_stack **lst, int *operation_amount);
 
 /**
  * The last element go to first position
  * @param lst a list
  * @return 0:fail (NULL params, its not the first element, etc) 1:sucess
  */
-int rra(t_stack **lst, int *operation_amount);
+int					rra(t_stack **lst, int *operation_amount);
 
 /**
  * Moves the first element to the last position
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int		rb(t_stack **lst, int *operation_amount);
+int					rb(t_stack **lst, int *operation_amount);
 
 /**
  * Moves the last element to the first position.
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int		rrb(t_stack **lst, int *operation_amount);
+int					rrb(t_stack **lst, int *operation_amount);
 
 #endif
