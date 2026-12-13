@@ -119,6 +119,31 @@ static void	test_multi_node_stack(void)
 	print_success("sa swaps the first two nodes and preserves the remaining links.");
 }
 
+static void	test_prints_operation(void)
+{
+	t_stack	*stack;
+	char	output[8] = {0};
+	int		operation_amount = 0;
+	int		fds[2];
+	int		saved_stdout;
+
+	stack=NULL;
+	add_value(&stack, 1, 0);
+	add_value(&stack, 2, 1);
+	fflush(stdout);
+	saved_stdout = dup(1);
+	assert(pipe(fds) == 0 && dup2(fds[1], 1) == 1);
+	assert(sa(&stack, &operation_amount) == 1);
+	dup2(saved_stdout, 1);
+	close(fds[1]);
+	assert(read(fds[0], output, sizeof(output) - 1) == 3);
+	assert(ft_strncmp(output, "sa\n", 4) == 0);
+	close(fds[0]);
+	close(saved_stdout);
+	free_stack(&stack);
+	print_success("sa prints its operation.");
+}
+
 int	main(void)
 {
 	printf("Starting tests for sa...\n");
@@ -127,5 +152,6 @@ int	main(void)
 	test_single_node_stack();
 	test_two_node_stack();
 	test_multi_node_stack();
+	test_prints_operation();
 	return 0;
 }

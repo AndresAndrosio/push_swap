@@ -40,16 +40,21 @@ static void	update_format_state(char c, unsigned int *sign, int *space,
 	}
 }
 
-static int	arg_format_is_invalid(char *arg, unsigned int *sign, int *space,
-		int *number)
+static int	arg_format_is_invalid(char *arg)
 {
-	int	i;
+	int				i;
+	int				in_space;
+	int				in_number;
+	unsigned int	sign_amount;
 
 	i = 0;
+	in_space = 0;
+	in_number = 0;
+	sign_amount = 0;
 	while (arg[i] != '\0')
 	{
-		update_format_state(arg[i], sign, space, number);
-		if (invalid_format(*sign, *space, *number, arg[i + 1]))
+		update_format_state(arg[i], &sign_amount, &in_space, &in_number);
+		if (invalid_format(sign_amount, in_space, in_number, arg[i + 1]))
 			return (1);
 		i++;
 	}
@@ -58,19 +63,12 @@ static int	arg_format_is_invalid(char *arg, unsigned int *sign, int *space,
 
 char	*wrong_number_format(int argc, char *argv[], int num_begin_at)
 {
-	int				i_arg;
-	int				in_space;
-	int				in_number;
-	unsigned int	sign_amount;
+	int	i_arg;
 
 	i_arg = num_begin_at;
-	sign_amount = 0;
-	in_space = 0;
-	in_number = 0;
 	while (i_arg < argc)
 	{
-		if (arg_format_is_invalid(argv[i_arg], &sign_amount, &in_space,
-				&in_number))
+		if (arg_format_is_invalid(argv[i_arg]))
 			return (argv[i_arg]);
 		i_arg++;
 	}
