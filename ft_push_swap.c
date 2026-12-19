@@ -43,7 +43,7 @@ static void	execute_sorting(char *strategy, t_stack **a)
 	if (is_strategy(strategy, "--simple"))
 		selection_sort(a, &b, &operation_amount);
 	else if (is_strategy(strategy, "--medium"))
-		write(1, "medium execution", ft_strlen("medium execution"));
+		chunk_sort(a, &b, &operation_amount);
 	else if (is_strategy(strategy, "--complex"))
 	{
 		if (!radix_sort(a, &b, &operation_amount))
