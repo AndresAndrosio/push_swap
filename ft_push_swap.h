@@ -25,6 +25,7 @@
  *
  * @value: Integer stored in this node.
  * @next:  Next node (the one below in the stack), or NULL at the bottom.
+ * @rank:  Zero-based ordinal, assigned by chunk_sort before use.
  */
 
 typedef struct s_stack
@@ -32,6 +33,7 @@ typedef struct s_stack
 	int				value;
 	struct s_stack	*next;
 	struct s_stack	*before;
+	int				rank;
 }					t_stack;
 
 /**
@@ -272,6 +274,21 @@ int					is_sorted(t_stack *stack);
  * @return 1: less than 20% of the pairs are in the wrong order, 0: otherwise
  */
 int					is_mostly_sorted(t_stack *stack);
+
+/* Sort A in ascending order using chunks. B starts and ends empty. */
+void				chunk_sort(t_stack **a, t_stack **b, int *operation_amount);
+
+/**
+ * Moves a chunk from B back to A, returning its upper half first.
+ *
+ * @param a      Address of the destination stack head.
+ * @param b      Address of the source stack head.
+ * @param size   Total number of elements in the chunk.
+ * @param index  Zero-based index of the chunk in the loading order.
+ * @param moves  Pointer to the running operation count.
+ */
+void				unload_chunk(t_stack **a, t_stack **b, int size, int index,
+						int *moves);
 
 /* Stack operations */
 
