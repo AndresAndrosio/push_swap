@@ -23,32 +23,6 @@ int	is_sorted(t_stack *stack)
 	return (1);
 }
 
-/**
- * Disorder is the share of pairs that are in the wrong order.
- * @return 1: disorder is below 20%, 0: otherwise
- */
-int	is_mostly_sorted(t_stack *stack)
-{
-	t_stack	*next;
-	long	inversions;
-	long	pairs;
-
-	inversions = 0;
-	pairs = 0;
-	while (stack != NULL)
-	{
-		next = stack->next;
-		while (next != NULL)
-		{
-			inversions += (stack->value > next->value);
-			pairs++;
-			next = next->next;
-		}
-		stack = stack->next;
-	}
-	return (inversions * 5 < pairs);
-}
-
 static int	min_index(t_stack *stack)
 {
 	int	idx;
@@ -71,7 +45,7 @@ static int	min_index(t_stack *stack)
 	return (min_idx);
 }
 
-static void	sort_three(t_stack **a, int *op_amount)
+static void	sort_three(t_stack **a, t_bench *bench)
 {
 	t_stack	*first;
 	t_stack	*second;
@@ -81,34 +55,34 @@ static void	sort_three(t_stack **a, int *op_amount)
 	second = first->next;
 	third = second->next;
 	if (first->value > second->value && first->value > third->value)
-		ra(a, op_amount);
+		ra(a, bench);
 	else if (second->value > first->value && second->value > third->value)
-		rra(a, op_amount);
+		rra(a, bench);
 	if ((*a)->value > (*a)->next->value)
-		sa(a, op_amount);
+		sa(a, bench);
 }
 
-t_stack	*sort_small(t_stack **a, t_stack **b, int *op_amount)
+t_stack	*sort_small(t_stack **a, t_stack **b, t_bench *bench)
 {
 	t_rot_utils	utils;
 	int			size;
 
 	size = lstsize(*a);
 	if (size == 2 && (*a)->value > (*a)->next->value)
-		sa(a, op_amount);
+		sa(a, bench);
 	if (size <= 2)
 		return (*a);
 	utils.fwd = ra;
 	utils.bwd = rra;
-	utils.moves_amount = op_amount;
+	utils.moves_amount = bench;
 	while (size > 3)
 	{
 		move_to_top(a, min_index(*a), size, utils);
-		pb(a, b, op_amount);
+		pb(a, b, bench);
 		size--;
 	}
-	sort_three(a, op_amount);
+	sort_three(a, bench);
 	while (*b != NULL)
-		pa(a, b, op_amount);
+		pa(a, b, bench);
 	return (*a);
 }

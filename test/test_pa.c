@@ -57,7 +57,8 @@ static void	test_null_stack_pointer(void)
 
 	stack_a=NULL;
 	stack_b=NULL;
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(pa(NULL, &stack_b, &operation_amount) == 0);
 	assert(pa(&stack_a, NULL, &operation_amount) == 0);
@@ -76,7 +77,8 @@ static void	test_empty_source_stack(void)
 	stack_b=NULL;
 	add_value(&stack_a, 10, 0);
 	add_value(&stack_a, 20, 1);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(pa(&stack_a, &stack_b, &operation_amount) == 0);
 	assert_stack(stack_a, values_a, 2);
@@ -94,7 +96,8 @@ static void	test_move_to_empty_stack(void)
 	stack_a=NULL;
 	stack_b=NULL;
 	add_value(&stack_b, 7, 0);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(pa(&stack_a, &stack_b, &operation_amount) == 1);
 	assert_stack(stack_a, values_a, 1);
@@ -114,7 +117,8 @@ static void	test_move_to_nonempty_stack(void)
 	add_value(&stack_a, 2, 0);
 	add_value(&stack_a, 3, 1);
 	add_value(&stack_b, 1, 0);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(pa(&stack_a, &stack_b, &operation_amount) == 1);
 	assert_stack(stack_a, values_a, 3);
@@ -137,7 +141,8 @@ static void	test_preserve_remaining_source_nodes(void)
 	add_value(&stack_b, 1, 0);
 	add_value(&stack_b, 2, 1);
 	add_value(&stack_b, 3, 2);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(pa(&stack_a, &stack_b, &operation_amount) == 1);
 	assert_stack(stack_a, values_a, 3);

@@ -52,7 +52,8 @@ static void	free_stack(t_stack **stack)
 
 static void	test_null_stack_pointer(void)
 {
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(sa(NULL, &operation_amount) == 0);
 	print_success("sa safely rejects a null stack pointer.");
@@ -63,7 +64,8 @@ static void	test_empty_stack(void)
 	t_stack	*stack;
 
 	stack=NULL;
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(sa(&stack, &operation_amount) == 0);
 	assert(stack == NULL);
@@ -77,7 +79,8 @@ static void	test_single_node_stack(void)
 
 	stack=NULL;
 	add_value(&stack, 42, 0);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(sa(&stack, &operation_amount) == 0);
 	assert_stack(stack, values, 1);
@@ -93,7 +96,8 @@ static void	test_two_node_stack(void)
 	stack=NULL;
 	add_value(&stack, 10, 0);
 	add_value(&stack, 20, 1);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(sa(&stack, &operation_amount) == 1);
 	assert_stack(stack, values, 2);
@@ -111,7 +115,8 @@ static void	test_multi_node_stack(void)
 	add_value(&stack, 20, 1);
 	add_value(&stack, 30, 2);
 	add_value(&stack, 40, 3);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(sa(&stack, &operation_amount) == 1);
 	assert_stack(stack, values, 4);
@@ -123,7 +128,8 @@ static void	test_prints_operation(void)
 {
 	t_stack	*stack;
 	char	output[8] = {0};
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 	int		fds[2];
 	int		saved_stdout;
 

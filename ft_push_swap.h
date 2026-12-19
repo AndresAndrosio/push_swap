@@ -18,13 +18,45 @@
 # include <limits.h>
 # include <stdlib.h>
 # include <unistd.h>
-# define ADAPTIVE_RADIX_MIN 800
+
+typedef struct s_flags_info
+{
+	char	*strategy_flag;
+	int		has_bench_flag;
+	size_t	index_last_flag;
+}	t_flags_info;
+
+/**
+ * Counts, per operation type, how many Push_swap operations were used
+ * to sort the stack. Required by the --bench mode (see subject VI.5).
+ *
+ * @total: Sum of every counter below.
+ */
+typedef struct s_bench
+{
+	int		sa;
+	int		sb;
+	int		ss;
+	int		pa;
+	int		pb;
+	int		ra;
+	int		rb;
+	int		rr;
+	int		rra;
+	int		rrb;
+	int		rrr;
+	int		total;
+	char	*strategy_name;
+	char	*strategy_complexity;
+}	t_bench;
+
 /**
  * Node of a stack, implemented as a singly linked list.
  * The head of the list is the top of the stack.
  *
  * @value: Integer stored in this node.
  * @next:  Next node (the one below in the stack), or NULL at the bottom.
+ * @rank:  Zero-based ordinal, assigned by chunk_sort before use.
  */
 
 typedef struct s_stack
@@ -32,6 +64,7 @@ typedef struct s_stack
 	int				value;
 	struct s_stack	*next;
 	struct s_stack	*before;
+	int				rank;
 }					t_stack;
 
 /**
@@ -56,11 +89,62 @@ typedef struct s_move
  */
 typedef struct s_rot_utils
 {
-	int				(*fwd)(t_stack **, int *);
-	int				(*bwd)(t_stack **, int *);
-	int				*moves_amount;
+	int				(*fwd)(t_stack **, t_bench *);
+	int				(*bwd)(t_stack **, t_bench *);
+	t_bench			*moves_amount;
 }					t_rot_utils;
+
+/**
+ * Bundles a chunk's size and loading-order index for unload_chunk,
+ * so the function stays within the 4-argument limit.
+ */
+typedef struct s_chunk
+{
+	int	size;
+	int	index;
+}	t_chunk;
+
+/**
+ * Bundles the total stack size and the number of chunks to build for
+ * push_chunks, so the function stays within the 4-argument limit.
+ */
+typedef struct s_chunk_plan
+{
+	int	size;
+	int	count;
+}	t_chunk_plan;
+
+/**
+ * Bundles one chunk's upper bound and midpoint, plus the running
+ * count of elements still to process, for push_until_bound.
+ */
+typedef struct s_chunk_bounds
+{
+	int	end;
+	int	mid;
+	int	*remaining;
+}	t_chunk_bounds;
 /* arg utilities*/
+
+/**
+ * Check if argv contain any of the flags in flag_to_check.
+ * @param argc: amount of arguments
+ * @param argv: arguments
+ * @param flag_to_check: array of flags to check
+ * @return 0: argv doesn't contain any of the flags in flag_to_check,
+ *         index of the first flag found in argv: argv contain any
+ *         of the flags in flag_to_check
+ */
+int	contain_any_flag(char *argv[], char *flag_to_check[]);
+
+/**
+ * Check if argv contain any of the flags in flag_to_check.
+ * @param argv: arguments
+ * @param strategies: array of strategies flags to check
+ * @return t_flags_info: struct with the strategy flag, the bench flag
+ *         and the index of the last flag found in argv
+ */
+t_flags_info	get_flag_info_and_check(char *argv[], char *strategies[]);
 
 /**
  * Indicate whether the received arguments are valid.
@@ -248,30 +332,47 @@ t_move				find_best_move(t_stack *a, t_stack *b, int size_a,
  * @return pointer to the sorted stack A
  */
 t_stack				*selection_sort(t_stack **a, t_stack **b,
-						int *operation_amount);
+						t_bench *bench);
 
 /**
  * Sorts stack A with LSD radix sort on normalized indexes (0..n-1).
  * Replaces each value with its rank in the stack.
  * @return pointer to the sorted stack A, or NULL on malloc failure
  */
-t_stack				*radix_sort(t_stack **a, t_stack **b, int *op_amount);
+t_stack				*radix_sort(t_stack **a, t_stack **b, t_bench *bench);
 
 /**
  * Sorts a stack of up to 5 elements (<= 3 ops for 3, <= 12 for 5).
  * @return pointer to the sorted stack A
  */
-t_stack				*sort_small(t_stack **a, t_stack **b, int *op_amount);
+t_stack				*sort_small(t_stack **a, t_stack **b, t_bench *bench);
+
+/**
+ * Sort A in ascending order using O(n*sqrt(n)) chunks, with B as
+ * scratch space. B starts and ends empty. Used for the medium-disorder
+ * regime (0.2 <= disorder < 0.5) of the adaptive strategy, and by
+ * --medium.
+ */
+void				chunk_sort(t_stack **a, t_stack **b, t_bench *bench);
+
+/**
+ * Moves one chunk from B back to A, returning its upper half first.
+ * @param chunk  Chunk size and its zero-based loading-order index.
+ */
+void				unload_chunk(t_stack **a, t_stack **b, t_chunk chunk,
+						t_bench *bench);
+
+/**
+ * O(n) regime for low-disorder stacks (disorder < 0.2): repeated
+ * bubble passes using only sa/ra, until a full pass needs no swap.
+ * @return pointer to the sorted stack A
+ */
+t_stack				*bubble_sort(t_stack **a, t_bench *bench);
 
 /**
  * @return 1: stack is in ascending order (or empty), 0: otherwise
  */
 int					is_sorted(t_stack *stack);
-
-/**
- * @return 1: less than 20% of the pairs are in the wrong order, 0: otherwise
- */
-int					is_mostly_sorted(t_stack *stack);
 
 /* Stack operations */
 
@@ -280,14 +381,14 @@ int					is_mostly_sorted(t_stack *stack);
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int					sa(t_stack **lst, int *operation_amount);
+int					sa(t_stack **lst, t_bench *bench);
 
 /**
  * Swaps the first two elements of stack B
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int					sb(t_stack **lst, int *operation_amount);
+int					sb(t_stack **lst, t_bench *bench);
 
 /**
  * Moves the first element of A to the first position of B
@@ -295,7 +396,7 @@ int					sb(t_stack **lst, int *operation_amount);
  * @param lst_b stack B
  * @return 0: fail (NULL params, empty A, etc) 1: success
  */
-int					pb(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
+int					pb(t_stack **lst_a, t_stack **lst_b, t_bench *bench);
 
 /**
  * Moves the first element of B to the first position of A
@@ -303,34 +404,53 @@ int					pb(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
  * @param lst_b stack B
  * @return 0: fail (NULL params, empty B, etc) 1: success
  */
-int					pa(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
+int					pa(t_stack **lst_a, t_stack **lst_b, t_bench *bench);
 
 /**
  * Moves the first element to the last position
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int					ra(t_stack **lst, int *operation_amount);
+int					ra(t_stack **lst, t_bench *bench);
 
 /**
  * The last element go to first position
  * @param lst a list
  * @return 0:fail (NULL params, its not the first element, etc) 1:sucess
  */
-int					rra(t_stack **lst, int *operation_amount);
+int					rra(t_stack **lst, t_bench *bench);
 
 /**
  * Moves the first element to the last position
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int					rb(t_stack **lst, int *operation_amount);
+int					rb(t_stack **lst, t_bench *bench);
 
 /**
  * Moves the last element to the first position.
  * @param lst a list
  * @return 0: fail (NULL params, less than two elements, etc) 1: success
  */
-int					rrb(t_stack **lst, int *operation_amount);
+int					rrb(t_stack **lst, t_bench *bench);
+
+/* Benchmark (--bench) */
+
+/**
+ * Disorder index of `a`, as defined by the subject (VI.3.2): the share
+ * of out-of-order pairs, from 0 (sorted) to 1 (fully reversed).
+ * Must be called before any sorting move is applied.
+ */
+double				compute_disorder(t_stack *a);
+
+/** Resets every counter of `bench` to 0 and its strategy fields to "none". */
+void				bench_init(t_bench *bench);
+
+/**
+ * Prints the --bench report to stderr: disorder index, strategy name
+ * and theoretical complexity (read from `bench`), total operations
+ * and the count for each operation type.
+ */
+void				print_bench(double disorder, t_bench *bench);
 
 #endif

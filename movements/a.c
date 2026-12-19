@@ -12,7 +12,7 @@
 
 #include "../ft_push_swap.h"
 
-int	sa(t_stack **lst, int *operation_amount)
+int	sa(t_stack **lst, t_bench *bench)
 {
 	t_stack	*first_ele;
 	t_stack	*second_ele;
@@ -30,12 +30,13 @@ int	sa(t_stack **lst, int *operation_amount)
 	second_ele->before = NULL;
 	second_ele->next = first_ele;
 	*lst = second_ele;
-	(*operation_amount)++;
+	bench->sa++;
+	bench->total++;
 	ft_putendl_fd("sa", 1);
 	return (1);
 }
 
-int	pa(t_stack **a, t_stack **b, int *operation_amount)
+int	pa(t_stack **a, t_stack **b, t_bench *bench)
 {
 	t_stack	*tmp;
 
@@ -45,12 +46,13 @@ int	pa(t_stack **a, t_stack **b, int *operation_amount)
 	*b = (*b)->next;
 	tmp->next = *a;
 	*a = tmp;
-	(*operation_amount)++;
+	bench->pa++;
+	bench->total++;
 	ft_putendl_fd("pa", 1);
 	return (1);
 }
 
-int	ra(t_stack **a, int *operation_amount)
+int	ra(t_stack **a, t_bench *bench)
 {
 	t_stack	*first;
 	t_stack	*last;
@@ -64,12 +66,13 @@ int	ra(t_stack **a, int *operation_amount)
 		last = last->next;
 	last->next = first;
 	first->next = NULL;
-	(*operation_amount)++;
+	bench->ra++;
+	bench->total++;
 	ft_putendl_fd("ra", 1);
 	return (1);
 }
 
-int	rra(t_stack **a, int *operation_amount)
+int	rra(t_stack **a, t_bench *bench)
 {
 	t_stack	*cur;
 	t_stack	*prev;
@@ -86,7 +89,8 @@ int	rra(t_stack **a, int *operation_amount)
 	prev->next = NULL;
 	cur->next = *a;
 	*a = cur;
-	(*operation_amount)++;
+	bench->rra++;
+	bench->total++;
 	ft_putendl_fd("rra", 1);
 	return (1);
 }

@@ -70,7 +70,8 @@ static void	test_empty_stack(void)
 
 	a=NULL;
 	b=NULL;
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(selection_sort(&a, &b, &operation_amount) == NULL);
 	assert(a == NULL);
@@ -87,7 +88,8 @@ static void	test_single_node_stack(void)
 	a=NULL;
 	b=NULL;
 	add_values(&a, input, 1);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(selection_sort(&a, &b, &operation_amount) == a);
 	assert_stack(a, input, 1);
@@ -106,7 +108,8 @@ static void	test_unsorted_stack(void)
 	a=NULL;
 	b=NULL;
 	add_values(&a, input, 4);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(selection_sort(&a, &b, &operation_amount) == a);
 	assert_stack(a, expected, 4);
@@ -124,7 +127,8 @@ static void	test_already_sorted_stack(void)
 	a=NULL;
 	b=NULL;
 	add_values(&a, input, 4);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(selection_sort(&a, &b, &operation_amount) == a);
 	assert_stack(a, input, 4);
@@ -143,7 +147,8 @@ static void	test_reverse_sorted_stack(void)
 	a=NULL;
 	b=NULL;
 	add_values(&a, input, 4);
-	int		operation_amount = 0;
+	t_bench		operation_amount;
+	bench_init(&operation_amount);
 
 	assert(selection_sort(&a, &b, &operation_amount) == a);
 	assert_stack(a, expected, 4);
@@ -157,21 +162,21 @@ static void	test_worst_case_operations_with_100_values(void)
 	t_stack	*a;
 	t_stack	*b;
 	int		*expected;
-	int		operation_amount;
+	t_bench		operation_amount;
 
 	a=NULL;
 	b=NULL;
 	expected=NULL;
 	create_the_stack_with_highest_disorder(&a, &expected, 100);
 	assert(expected != NULL);
-	operation_amount=0;
+	bench_init(&operation_amount);
 	assert(selection_sort(&a, &b, &operation_amount) == a);
 	assert_stack(a, expected, 100);
 	assert(b == NULL);
 	free_stack(&a);
 	free(expected);
-	printf("Operations: %d\n", operation_amount);
-	assert(operation_amount <= 2000);
+	printf("Operations: %d\n", operation_amount.total);
+	assert(operation_amount.total <= 2000);
 	print_success("selection_sort stays within 5150 operations for 100 descending values.");
 }
 
@@ -180,21 +185,21 @@ static void	test_worst_case_operations_with_500_values(void)
 	t_stack	*a;
 	t_stack	*b;
 	int		*expected;
-	int		operation_amount;
+	t_bench		operation_amount;
 
 	a=NULL;
 	b=NULL;
 	expected=NULL;
 	create_the_stack_with_highest_disorder(&a, &expected, 500);
 	assert(expected != NULL);
-	operation_amount=0;
+	bench_init(&operation_amount);
 	assert(selection_sort(&a, &b, &operation_amount) == a);
 	assert_stack(a, expected, 500);
 	assert(b == NULL);
 	free_stack(&a);
 	free(expected);
-	printf("Operations: %d\n", operation_amount);
-	assert(operation_amount <= 12000);
+	printf("Operations: %d\n", operation_amount.total);
+	assert(operation_amount.total <= 12000);
 	print_success("selection_sort stays within 125750 operations for 500 descending values.");
 }
 

@@ -12,7 +12,7 @@
 
 #include "../ft_push_swap.h"
 
-int	sb(t_stack **lst, int *operation_amount)
+int	sb(t_stack **lst, t_bench *bench)
 {
 	t_stack	*first_ele;
 	t_stack	*second_ele;
@@ -30,7 +30,8 @@ int	sb(t_stack **lst, int *operation_amount)
 	second_ele->before = NULL;
 	second_ele->next = first_ele;
 	*lst = second_ele;
-	(*operation_amount)++;
+	bench->sb++;
+	bench->total++;
 	ft_putendl_fd("sb", 1);
 	return (1);
 }
@@ -38,7 +39,7 @@ int	sb(t_stack **lst, int *operation_amount)
 /**
 * First element of A goes to the first position of B.
 */
-int	pb(t_stack **a, t_stack **b, int *operation_amount)
+int	pb(t_stack **a, t_stack **b, t_bench *bench)
 {
 	t_stack	*tmp;
 
@@ -48,7 +49,8 @@ int	pb(t_stack **a, t_stack **b, int *operation_amount)
 	*a = (*a)->next;
 	tmp->next = *b;
 	*b = tmp;
-	(*operation_amount)++;
+	bench->pb++;
+	bench->total++;
 	ft_putendl_fd("pb", 1);
 	return (1);
 }
@@ -56,7 +58,7 @@ int	pb(t_stack **a, t_stack **b, int *operation_amount)
 /**
 * The first element goes to the last position.
 */
-int	rb(t_stack **b, int *operation_amount)
+int	rb(t_stack **b, t_bench *bench)
 {
 	t_stack	*first;
 	t_stack	*last;
@@ -70,12 +72,13 @@ int	rb(t_stack **b, int *operation_amount)
 		last = last->next;
 	last->next = first;
 	first->next = NULL;
-	(*operation_amount)++;
+	bench->rb++;
+	bench->total++;
 	ft_putendl_fd("rb", 1);
 	return (1);
 }
 
-int	rrb(t_stack **b, int *operation_amount)
+int	rrb(t_stack **b, t_bench *bench)
 {
 	t_stack	*cur;
 	t_stack	*prev;
@@ -92,7 +95,8 @@ int	rrb(t_stack **b, int *operation_amount)
 	prev->next = NULL;
 	cur->next = *b;
 	*b = cur;
-	(*operation_amount)++;
+	bench->rrb++;
+	bench->total++;
 	ft_putendl_fd("rrb", 1);
 	return (1);
 }
