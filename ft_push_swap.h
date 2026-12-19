@@ -3,49 +3,351 @@
 /*                                                        :::      ::::::::   */
 /*   ft_push_swap.h                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jcervera <jcervera@student.42madrid.com    +#+  +:+       +#+        */
+/*   By: arozados <arozados@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 20:05:55 by jcervera          #+#    #+#             */
-/*   Updated: 2026/11/05 21:33:21 by jcervera         ###   ########.fr       */
+/*   Updated: 2026/12/11 03:22:14 by arozados         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef PUSH_SWAP
-# define PUSH_SWAP
+#ifndef FT_PUSH_SWAP_H
+# define FT_PUSH_SWAP_H
 
+# include "libft.h"
 # include <fcntl.h>
+# include <limits.h>
 # include <stdlib.h>
 # include <unistd.h>
-# include "libft.h"
+# define ADAPTIVE_RADIX_MIN 800
+/**
+ * Node of a stack, implemented as a singly linked list.
+ * The head of the list is the top of the stack.
+ *
+ * @value: Integer stored in this node.
+ * @next:  Next node (the one below in the stack), or NULL at the bottom.
+ * @rank:  Zero-based ordinal, assigned by chunk_sort before use.
+ */
 
 typedef struct s_stack
 {
 	int				value;
 	struct s_stack	*next;
-}	t_stack;
+	struct s_stack	*before;
+	int				rank;
+}					t_stack;
+
+/**
+ * Result of find_best_move: the cheapest element of A to push to B.
+ *
+ * @idx_a:    Position of the chosen element in A (0 = top).
+ * @target_b: Position in B that must be brought to the top before pb,
+ *            so the pushed element lands in its correct place.
+ */
+typedef struct s_move
+{
+	int				idx_a;
+	int				target_b;
+}					t_move;
+
+/**
+ * Pair of rotation functions for one stack, so the same code
+ * can operate on A (ra/rra) or on B (rb/rrb).
+ *
+ * @fwd: Rotates the stack upwards (top goes to the bottom): ra or rb.
+ * @bwd: Rotates the stack downwards (bottom goes to the top): rra or rrb.
+ */
+typedef struct s_rot_utils
+{
+	int				(*fwd)(t_stack **, int *);
+	int				(*bwd)(t_stack **, int *);
+	int				*moves_amount;
+}					t_rot_utils;
+/* arg utilities*/
+
+/**
+ * Indicate whether the received arguments are valid.
+ * Print 'Error' when its necessary
+ * @return 1: if everything is right. 0: if something has gone wrong.
+ */
+int					check_numbers(int argc, char *argv[], int num_begin_at);
+
+/**
+ * Check that argv[1] is one of the supported strategy options.
+ * @return 1 for a valid strategy, 0 when no strategy is specified
+ *         or argv[1] is not a valid strategy.
+ */
+int					check_strategy(int argc, char *argv[]);
+
+t_stack				**convert_args_to_stack(int argc, char *argv[],
+						t_stack **a,
+						int num_begin_at);
+/**
+ * Convert a string to a long integer.
+ * @param begin_at: pointer to the beginning of the string
+
+ * @param end_at: pointer to the next character after the last character
+ *                of the string
+ * @return long: the converted long integer
+ */
+long				strtolong(char *begin_at, char *end_at);
+
+/**
+ * this function check if argv contain only spaces or is empty
+ * @param argc: amount of arguments
+ * @param argv: arguments
+ * @param i_arg: the index of the argument to start checking
+ * @param i_char: the index of the character to start checking
+ * @return 1: argv contain only spaces or is empty, 0: argv contain
+ */
+int					find_num_in_argv(char *argv[], long num, int i_arg,
+						int i_char);
+
+/**
+ * Check if argv contain prohibited characters.
+ * @param argc: amount of arguments
+ * @param argv: arguments
+ * @return 1: argv contain prohibited characters,
+ *         0: argv contain only allowed characters
+ */
+int					contain_prohibit_char(int argc, const char *argv[],
+						int num_begin_at);
+
+/**
+ * Check if argv contain wrong numbers like: - -1231-2, - +21343,
+ * + +-21314, --1231, -+21343, ++-21314 + -
+ * @param argc: amount of arguments
+ * @param argv: arguments
+ * @return char*: when argv contain wrong numbers like:
+ * - -1231-2 - +21343 + +-21314 --1231 -+21343 ++-21314 + -
+ * NULL: when argv contain good numbers like: -1234 or +1234
+ * [no space and only one sign and before sign at least one space]
+ */
+char				*wrong_number_format(int argc, char *argv[],
+						int num_begin_at);
+
+/**
+ * check if argv contain only int numbers.
+ * @return 1: argv contain only int numbers,
+	0: argv contain a number bigger than INT_MAX or smaller than INT_MIN
+ */
+int					have_only_int_nums(int argc, char *argv[],
+						int num_begin_at);
+/**
+ * Check if argv contain duplicated numbers.
+ * @param argc: amount of arguments
+ * @param argv: arguments
+ * @return 1: argv contain duplicated numbers, 0: argv contain unique numbers
+ */
+int					number_duplicated(int argc, char *argv[], int num_begin_at);
+/**
+ * Check if argv contain only empty arguments.
+ * @param argc: amount of arguments
+ * @param argv: arguments
+ * @return 1: argv contain only empty arguments,
+	0: argv contain at least one non-empty argument
+ */
+int					is_empty_arg(int argc, char *argv[], int num_begin_at);
 
 /* Stack utilities */
 
-/* Returns the number of nodes in a stack. */
-int		lstsize(t_stack *stack);
+/**
+ * Create the first node or add a new node at the end of the linked list
+ * @param lst list that will recieve a new node
+ * @param value number, which will be owned by the new node
+ * @return -1: it wasn't complete successfully or the index where it was add.
+ *
+ */
+ssize_t				add_node(t_stack **lst, int value);
 
-/* Returns a pointer to the node with the smallest value. */
-t_stack	*find_min(t_stack *stack);
+/**
+ * Free all the nodes in a linked list and set the pointer to NULL.
+ * @param lst pointer to the head of the linked list
+ * @return 1: the list was cleared successfully
+ */
+int					clear_lst(t_stack **lst);
+
+/* Returns the number of nodes in a stack. */
+int					lstsize(t_stack *stack);
+
+/**
+ * Computes how many rotations are needed to bring the element at
+ * `index` to the top, choosing the shorter direction.
+ *
+ * @param index  Position of the element (0 = top).
+ * @param size   Number of elements in the stack.
+ * @return       min(index, size - index): the cheapest number of rotations.
+ */
+int					rotate_cost(int index, int size);
+
+/**
+ * Finds the position of the largest value in a stack.
+ * Precondition: `b` must not be NULL (its first value is read).
+ *
+ * @param b  Top node of the stack to search.
+ * @return   Index of the maximum value (0 = top). On ties, the first one.
+ */
+int					max_index(t_stack *b);
+
+/**
+ * Finds the closest smaller neighbour of `value`: the largest value in
+ * the stack that is still strictly smaller than `value`.
+ *
+ * @param b      Top node of the stack to search (may be NULL).
+ * @param value  Value to compare against.
+ * @return       Index of that neighbour (0 = top), or -1 if every value
+ *               in the stack is greater than or equal to `value`.
+ */
+int					smaller_index(t_stack *b, int value);
+
+/**
+ * Decides which position of B must be on top before pushing `value`,
+ * so B stays in descending (circular) order.
+ *
+ * @param b      Top node of stack B (may be NULL).
+ * @param value  Value from A that is about to be pushed.
+ * @return (0 if B is empty); the index of the smaller neighbour if one
+ *               exists; otherwise the index of the maximum of B.
+ */
+int					target_b_index(t_stack *b, int value);
+
+/**
+ * Rotates a stack until the element at `index` is on top, using the
+ * shortest direction (forward if index <= size - index, else backward).
+ *
+ * @param stack  Address of the stack head; modified by the rotations.
+ * @param index  Position of the target element (0 = top).
+ * @param size   Number of elements currently in the stack.
+ * @param fn     Rotation functions to use: fn.fwd (ra/rb), fn.bwd (rra/rrb).
+ * @return       Nothing. Emits the rotation operations as a side effect.
+ */
+void				move_to_top(t_stack **stack, int index, int size,
+						t_rot_utils fn);
+
+/**
+ * Finds the cheapest element of A to push onto B. For each element the
+ * cost is: rotations to bring it to the top of A + rotations to bring
+ * its target position in B to the top of B. The first minimum wins.
+ *
+ * @param a       Top node of stack A.
+ * @param b       Top node of stack B (may be NULL).
+ * @param size_a  Number of elements in A.
+ * @param size_b  Number of elements in B.
+ * @return        A t_move with the chosen element's index in A (idx_a)
+ *                and the index in B to bring to the top (target_b).
+ */
+t_move				find_best_move(t_stack *a, t_stack *b, int size_a,
+						int size_b);
 
 /* Sorting algorithms */
 
-/* Sorts stack A using stack B as auxiliary storage. */
-t_stack	*selection_sort(t_stack **a, t_stack **b);
+/**
+ * Sorts stack A using stack B as auxiliary storage.
+ * @param a pointer to stack A
+ * @param b pointer to stack B
+
+ * @param operation_amount pointer to the number of operations done
+ *                         while sorting.
+ * @return pointer to the sorted stack A
+ */
+t_stack				*selection_sort(t_stack **a, t_stack **b,
+						int *operation_amount);
+
+/**
+ * Sorts stack A with LSD radix sort on normalized indexes (0..n-1).
+ * Replaces each value with its rank in the stack.
+ * @return pointer to the sorted stack A, or NULL on malloc failure
+ */
+t_stack				*radix_sort(t_stack **a, t_stack **b, int *op_amount);
+
+/**
+ * Sorts a stack of up to 5 elements (<= 3 ops for 3, <= 12 for 5).
+ * @return pointer to the sorted stack A
+ */
+t_stack				*sort_small(t_stack **a, t_stack **b, int *op_amount);
+
+/**
+ * @return 1: stack is in ascending order (or empty), 0: otherwise
+ */
+int					is_sorted(t_stack *stack);
+
+/**
+ * @return 1: less than 20% of the pairs are in the wrong order, 0: otherwise
+ */
+int					is_mostly_sorted(t_stack *stack);
+
+/* Sort A in ascending order using chunks. B starts and ends empty. */
+void				chunk_sort(t_stack **a, t_stack **b, int *operation_amount);
+
+/**
+ * Moves a chunk from B back to A, returning its upper half first.
+ *
+ * @param a      Address of the destination stack head.
+ * @param b      Address of the source stack head.
+ * @param size   Total number of elements in the chunk.
+ * @param index  Zero-based index of the chunk in the loading order.
+ * @param moves  Pointer to the running operation count.
+ */
+void				unload_chunk(t_stack **a, t_stack **b, int size, int index,
+						int *moves);
 
 /* Stack operations */
 
-/* Moves the first node of A to the top of B. */
-void	pb(t_stack **a, t_stack **b);
+/**
+ * Swaps the first two elements of stack A
+ * @param lst a list
+ * @return 0: fail (NULL params, less than two elements, etc) 1: success
+ */
+int					sa(t_stack **lst, int *operation_amount);
 
-/* Moves the first node of B to the top of A. */
-void	pa(t_stack **a, t_stack **b);
+/**
+ * Swaps the first two elements of stack B
+ * @param lst a list
+ * @return 0: fail (NULL params, less than two elements, etc) 1: success
+ */
+int					sb(t_stack **lst, int *operation_amount);
 
-/* Moves the first node of A to the bottom of A. */
-void	rotate_a(t_stack **a);
+/**
+ * Moves the first element of A to the first position of B
+ * @param lst_a stack A
+ * @param lst_b stack B
+ * @return 0: fail (NULL params, empty A, etc) 1: success
+ */
+int					pb(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
+
+/**
+ * Moves the first element of B to the first position of A
+ * @param lst_a stack A
+ * @param lst_b stack B
+ * @return 0: fail (NULL params, empty B, etc) 1: success
+ */
+int					pa(t_stack **lst_a, t_stack **lst_b, int *operation_amount);
+
+/**
+ * Moves the first element to the last position
+ * @param lst a list
+ * @return 0: fail (NULL params, less than two elements, etc) 1: success
+ */
+int					ra(t_stack **lst, int *operation_amount);
+
+/**
+ * The last element go to first position
+ * @param lst a list
+ * @return 0:fail (NULL params, its not the first element, etc) 1:sucess
+ */
+int					rra(t_stack **lst, int *operation_amount);
+
+/**
+ * Moves the first element to the last position
+ * @param lst a list
+ * @return 0: fail (NULL params, less than two elements, etc) 1: success
+ */
+int					rb(t_stack **lst, int *operation_amount);
+
+/**
+ * Moves the last element to the first position.
+ * @param lst a list
+ * @return 0: fail (NULL params, less than two elements, etc) 1: success
+ */
+int					rrb(t_stack **lst, int *operation_amount);
 
 #endif
