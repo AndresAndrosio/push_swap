@@ -27,8 +27,8 @@ static int	arg_has_duplicate(char *arg, char *argv[], int i_arg, int i_char)
 	{
 		if (begin == NULL && is_number_start(arg[i_char]))
 			begin = &arg[i_char];
-		if (begin != NULL && (arg[i_char + 1] == ' '
-				|| arg[i_char + 1] == '\0'))
+		if (begin != NULL && (arg[i_char + 1] == ' ' || arg[i_char
+				+ 1] == '\0'))
 		{
 			num = strtolong(begin, &arg[i_char + 1]);
 			if (find_num_in_argv(argv, num, i_arg, i_char + 1))

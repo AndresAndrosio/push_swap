@@ -12,26 +12,32 @@
 
 #include "ft_push_swap.h"
 
-int	check_strategy(int argc, char *argv[])
+t_flags_info	get_flag_info_and_check(char *argv[], char *strategies[])
 {
-	static char	*strategies[] = {
-		"--simple", "--medium", "--complex", "--adaptive"
-	};
-	int			i;
+	t_flags_info	flag_info;
+	static char		*bench[1];
+	int				strategy_position;
+	int				bench_position;
+	int				index_difference;
 
-	if (argc < 2 || argv == NULL || argv[1] == NULL)
-		return (0);
-	i = 0;
-	while (i < 4)
+	bench[0] = "--bench";
+	strategy_position = contain_any_flag(argv, strategies);
+	bench_position = contain_any_flag(argv, bench);
+	index_difference = strategy_position - bench_position;
+	flag_info.has_bench_flag = bench_position;
+	if (index_difference != 1 && index_difference != -1)
 	{
-		if (ft_strncmp(argv[1], strategies[i],
-				ft_strlen(strategies[i]) + 1) == 0)
-			return (1);
-		i++;
+		flag_info.strategy_flag = "--adaptive";
+		flag_info.index_last_flag = 1;
+		return (flag_info);
 	}
-	return (0);
+	flag_info.strategy_flag = flag_info.strategy_flag;
+	if (strategy_position > bench_position)
+		flag_info.index_last_flag = strategy_position;
+	else
+		flag_info.index_last_flag = bench_position;
+	return (flag_info);
 }
-
 int	check_numbers(int argc, char *argv[], int num_begin_at)
 {
 	if (argc <= num_begin_at || is_empty_arg(argc, argv, num_begin_at)

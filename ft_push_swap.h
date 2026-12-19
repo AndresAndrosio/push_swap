@@ -19,6 +19,13 @@
 # include <stdlib.h>
 # include <unistd.h>
 # define ADAPTIVE_RADIX_MIN 800
+typedef struct s_flags_info
+{
+	char *strategy_flag;
+	int *has_bench_flag;
+	size_t index_last_flag;
+}t_flags_info;
+
 /**
  * Node of a stack, implemented as a singly linked list.
  * The head of the list is the top of the stack.
@@ -61,6 +68,25 @@ typedef struct s_rot_utils
 	int				*moves_amount;
 }					t_rot_utils;
 /* arg utilities*/
+
+/**
+ * Check if argv contain any of the flags in flag_to_check.
+ * @param argc: amount of arguments
+ * @param argv: arguments
+ * @param flag_to_check: array of flags to check
+ * @return 0: argv doesn't contain any of the flags in flag_to_check,
+ *         index of the first flag found in argv: argv contain any of the flags in flag_to_check
+ */
+int	contain_any_flag(char *argv[],char *flag_to_check);
+
+/**
+ * Check if argv contain any of the flags in flag_to_check.
+ * @param argv: arguments
+ * @param strategies: array of strategies flags to check
+ * @return t_flags_info: struct with the strategy flag, the bench flag and the index of the last flag found in argv
+ * 
+ */
+t_flags_info	get_flag_info_and_check(char *argv[], char *strategies[]);
 
 /**
  * Indicate whether the received arguments are valid.

@@ -46,8 +46,8 @@ static int	arg_contains_num(char *arg, long num, int i_char)
 	{
 		if (begin == NULL && is_number_start(arg[i_char]))
 			begin = &arg[i_char];
-		if (begin != NULL && (arg[i_char + 1] == ' '
-				|| arg[i_char + 1] == '\0'))
+		if (begin != NULL && (arg[i_char + 1] == ' ' || arg[i_char
+				+ 1] == '\0'))
 		{
 			num2 = strtolong(begin, &arg[i_char + 1]);
 			if (num == num2)

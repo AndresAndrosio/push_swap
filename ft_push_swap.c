@@ -56,22 +56,26 @@ static void	execute_sorting(char *strategy, t_stack **a)
 
 int	main(int argc, char *argv[])
 {
-	int		strategy;
-	int		start;
+	static char	*strategies[4];
+	t_flags_info flag_info;
 	t_stack	*a;
+	strategies[0] = "--simple";
+	strategies[1] = "--medium";
+	strategies[2] = "--complex";
+	strategies[3] = "--adaptive";
 
 	a = NULL;
-	strategy = check_strategy(argc, argv);
-	start = 1;
-	if (strategy)
-		start = 2;
-	if (!check_numbers(argc, argv, start))
+	flag_info = get_flag_info_and_check(argc, argv);
+	if (!check_numbers(argc, argv, flag_info.index_last_flag+1))
 		return (0);
-	convert_args_to_stack(argc, argv, &a, start);
-	if (strategy)
-		execute_sorting(argv[1], &a);
-	else
-		execute_sorting("--adaptive", &a);
+	convert_args_to_stack(argc, argv, &a, flag_info.index_last_flag+1);
+	// if (strategy)
+		execute_sorting(flag_info.strategy_flag, &a);
+	// else
+	// 	execute_sorting("--adaptive", &a);
+	if(flag_info.has_bench_flag)
+		
+	
 	clear_lst(&a);
 	return (0);
 }
