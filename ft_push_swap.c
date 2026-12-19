@@ -102,6 +102,8 @@ int	main(int argc, char *argv[])
 	double			disorder;
 
 	a = NULL;
+	if (argc == 1)
+		return (0);
 	flag_info = get_flag_info_and_check(argv, strategies);
 	if (!check_numbers(argc, argv, flag_info.index_last_flag + 1))
 		return (0);
