@@ -65,7 +65,7 @@ static int	get_max_bits(int max)
 	return (bits);
 }
 
-static void	radix_pass(t_stack **a, t_stack **b, int bit, int *op_amount)
+static void	radix_pass(t_stack **a, t_stack **b, int bit, t_bench *bench)
 {
 	int	size;
 	int	i;
@@ -75,16 +75,16 @@ static void	radix_pass(t_stack **a, t_stack **b, int bit, int *op_amount)
 	while (i < size)
 	{
 		if ((((*a)->value >> bit) & 1) == 1)
-			ra(a, op_amount);
+			ra(a, bench);
 		else
-			pb(a, b, op_amount);
+			pb(a, b, bench);
 		i++;
 	}
 	while (*b != NULL)
-		pa(a, b, op_amount);
+		pa(a, b, bench);
 }
 
-t_stack	*radix_sort(t_stack **a, t_stack **b, int *op_amount)
+t_stack	*radix_sort(t_stack **a, t_stack **b, t_bench *bench)
 {
 	int	size;
 	int	max_bits;
@@ -99,7 +99,7 @@ t_stack	*radix_sort(t_stack **a, t_stack **b, int *op_amount)
 	bit = 0;
 	while (bit < max_bits)
 	{
-		radix_pass(a, b, bit, op_amount);
+		radix_pass(a, b, bit, bench);
 		bit++;
 	}
 	return (*a);
