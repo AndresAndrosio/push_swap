@@ -135,7 +135,7 @@ typedef struct s_chunk_bounds
  *         index of the first flag found in argv: argv contain any
  *         of the flags in flag_to_check
  */
-int	contain_any_flag(char *argv[], char *flag_to_check[]);
+int					contain_any_flag(char *argv[], char *flag_to_check[]);
 
 /**
  * Check if argv contain any of the flags in flag_to_check.
@@ -144,7 +144,7 @@ int	contain_any_flag(char *argv[], char *flag_to_check[]);
  * @return t_flags_info: struct with the strategy flag, the bench flag
  *         and the index of the last flag found in argv
  */
-t_flags_info	get_flag_info_and_check(char *argv[], char *strategies[]);
+t_flags_info		get_flag_info_and_check(char *argv[], char *strategies[]);
 
 /**
  * Indicate whether the received arguments are valid.
