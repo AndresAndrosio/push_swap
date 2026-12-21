@@ -44,17 +44,14 @@ int	is_empty_arg(int argc, char *argv[], int num_begin_at)
 	int	i_char;
 
 	i_arg = num_begin_at;
-	i_char = 0;
 	while (i_arg < argc)
 	{
-		while (argv[i_arg][i_char] != '\0')
-		{
-			if (argv[i_arg][i_char] != ' ')
-				return (0);
-			i_char++;
-		}
 		i_char = 0;
+		while (argv[i_arg][i_char] == ' ')
+			i_char++;
+		if (argv[i_arg][i_char] == '\0')
+			return (1);
 		i_arg++;
 	}
-	return (1);
+	return (0);
 }

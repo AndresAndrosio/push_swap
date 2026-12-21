@@ -14,23 +14,17 @@
 
 int	contain_any_flag(char *argv[], char *flag_to_check[])
 {
-	int	argv_i;
 	int	flag_i;
 
 	if (argv == NULL || argv[1] == NULL)
 		return (0);
-	argv_i = 1;
-	while (argv[argv_i])
+	flag_i = 0;
+	while (flag_to_check[flag_i])
 	{
-		flag_i = 0;
-		while (flag_to_check[flag_i])
-		{
-			if (ft_strncmp(argv[argv_i], flag_to_check[flag_i],
-					ft_strlen(flag_to_check[flag_i]) + 1) == 0)
-				return (argv_i);
-			flag_i++;
-		}
-		argv_i++;
+		if (ft_strncmp(argv[1], flag_to_check[flag_i],
+				ft_strlen(flag_to_check[flag_i]) + 1) == 0)
+			return (1);
+		flag_i++;
 	}
 	return (0);
 }

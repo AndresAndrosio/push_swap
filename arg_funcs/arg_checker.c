@@ -15,24 +15,24 @@
 t_flags_info	get_flag_info_and_check(char *argv[], char *strategies[])
 {
 	t_flags_info	flag_info;
-	static char		*bench_flags[2];
-	int				strategy_position;
-	int				bench_position;
 
-	bench_flags[0] = "--bench";
-	bench_flags[1] = NULL;
-	strategy_position = contain_any_flag(argv, strategies);
-	bench_position = contain_any_flag(argv, bench_flags);
-	flag_info.has_bench_flag = bench_position;
-	if (strategy_position > 0)
-		flag_info.strategy_flag = argv[strategy_position];
-	else
-		flag_info.strategy_flag = "--adaptive";
+	flag_info.strategy_flag = NULL;
+	flag_info.has_bench_flag = 0;
 	flag_info.index_last_flag = 0;
-	if (strategy_position > (int)flag_info.index_last_flag)
-		flag_info.index_last_flag = strategy_position;
-	if (bench_position > (int)flag_info.index_last_flag)
-		flag_info.index_last_flag = bench_position;
+	while (argv[1])
+	{
+		if (!flag_info.has_bench_flag && !ft_strncmp(argv[1], "--bench", 8))
+			flag_info.has_bench_flag = 1;
+		else if (!flag_info.strategy_flag
+			&& contain_any_flag(argv, strategies))
+			flag_info.strategy_flag = argv[1];
+		else
+			break ;
+		flag_info.index_last_flag++;
+		argv++;
+	}
+	if (!flag_info.strategy_flag)
+		flag_info.strategy_flag = "--adaptive";
 	return (flag_info);
 }
 

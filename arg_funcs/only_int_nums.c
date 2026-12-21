@@ -19,10 +19,18 @@ static int	is_number_start(char c)
 
 static int	number_out_of_range(char *begin, char *end)
 {
-	long	num;
+	char	*limit;
 
-	num = strtolong(begin, end);
-	return (num < INT_MIN || num > INT_MAX);
+	limit = "2147483647";
+	if (*begin == '-')
+		limit = "2147483648";
+	if (*begin == '-' || *begin == '+')
+		begin++;
+	while (begin < end && *begin == '0')
+		begin++;
+	if (end - begin == 10)
+		return (ft_strncmp(begin, limit, 10) > 0);
+	return (end - begin > 10);
 }
 
 static int	arg_number_out_of_range(char *arg)
