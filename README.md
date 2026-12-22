@@ -1,56 +1,56 @@
-*Este proyecto ha sido creado como parte del currículo de 42 por arozados, jcervera.*
+*This project has been created as part of the 42 curriculum by arozados, jcervera.*
 
 # push_swap
 
-> Porque Swap_push no suena tan natural.
+> Because Swap_push doesn't sound as natural.
 
-## Descripción
+## Description
 
-**push_swap** es un proyecto de algoritmia de 42: ordenar una pila (`stack a`) de
-números enteros usando una segunda pila auxiliar (`stack b`) y un conjunto muy
-limitado de instrucciones (`sa`, `sb`, `ss`, `pa`, `pb`, `ra`, `rb`, `rr`, `rra`,
-`rrb`, `rrr`), minimizando el número de operaciones generadas.
+**push_swap** is a 42 algorithmic project: sort a stack (`stack a`) of integers
+using a second, auxiliary stack (`stack b`) and a very limited set of
+instructions (`sa`, `sb`, `ss`, `pa`, `pb`, `ra`, `rb`, `rr`, `rra`, `rrb`,
+`rrr`), while minimizing the number of operations generated.
 
-El programa recibe la lista de enteros por argumentos, calcula la secuencia de
-instrucciones más corta posible para dejar `a` ordenado de forma ascendente y la
-imprime por `stdout`, una instrucción por línea.
+The program receives the list of integers as arguments, computes the shortest
+possible sequence of instructions needed to sort `a` in ascending order, and
+prints it to `stdout`, one instruction per line.
 
-En lugar de implementar un único algoritmo de ordenación, el proyecto integra
-**cuatro estrategias distintas** con clases de complejidad diferentes y un modo
-**adaptativo** que elige automáticamente la más adecuada según cuán desordenada
-esté la entrada (ver [Algoritmos implementados](#algoritmos-implementados)).
+Instead of implementing a single sorting algorithm, the project integrates
+**four different strategies** with distinct complexity classes, plus an
+**adaptive** mode that automatically picks the most suitable one based on how
+disordered the input is (see [Algorithms implemented](#algorithms-implemented)).
 
-## Instrucciones
+## Instructions
 
-### Compilación
+### Build
 
 ```sh
-make        # compila libft y genera el binario push_swap
-make clean  # elimina los .o
-make fclean # elimina .o y el binario
+make        # builds libft and the push_swap binary
+make clean  # removes the .o files
+make fclean # removes .o files and the binary
 make re     # fclean + all
 ```
 
-El `Makefile` compila primero `libft` (con su propio `Makefile`, en `libft/`) y
-después enlaza `push_swap`, usando `cc` con `-Wall -Wextra -Werror`, sin relink.
+The `Makefile` first builds `libft` (via its own `Makefile`, in `libft/`) and
+then links `push_swap`, using `cc` with `-Wall -Wextra -Werror`, without relink.
 
-### Ejecución
+### Usage
 
 ```sh
-./push_swap [--simple|--medium|--complex|--adaptive] <lista de enteros>
+./push_swap [--simple|--medium|--complex|--adaptive] <list of integers>
 ```
 
-- La lista de enteros es el `stack a` inicial (el primer argumento queda encima
-  de la pila).
-- El selector de estrategia es **opcional**:
-  - `--simple`: fuerza el algoritmo O(n²) (*selection sort* adaptado).
-  - `--medium`: fuerza el algoritmo O(n·√n) (*chunk sort*).
-  - `--complex`: fuerza el algoritmo O(n log n) (*radix sort*).
-  - `--adaptive`: fuerza el modo adaptativo. **Es el comportamiento por
-    defecto** si no se indica ningún selector.
-- Sin argumentos, el programa no imprime nada y devuelve el control.
-- Ante cualquier entrada inválida (no enteros, fuera de rango de `int`,
-  duplicados, flag mal escrito, etc.) se imprime `Error` en `stderr`.
+- The list of integers is the initial `stack a` (the first argument ends up on
+  top of the stack).
+- The strategy selector is **optional**:
+  - `--simple`: forces the O(n²) algorithm (adapted *selection sort*).
+  - `--medium`: forces the O(n·√n) algorithm (*chunk sort*).
+  - `--complex`: forces the O(n log n) algorithm (*radix sort*).
+  - `--adaptive`: forces adaptive mode. This is the **default behavior** when
+    no selector is given.
+- With no arguments, the program prints nothing and returns control.
+- On any invalid input (non-integers, out of `int` range, duplicates,
+  malformed flags, etc.), `Error` is printed to `stderr`.
 
 ```sh
 $ ./push_swap 2 1 3 6 5 8
@@ -67,12 +67,12 @@ pa
 pa
 ```
 
-### Modo benchmark (`--bench`)
+### Benchmark mode (`--bench`)
 
-El flag opcional `--bench` añade, en `stderr`, un informe tras la ordenación con
-el índice de desorden, la estrategia y clase de complejidad usadas, el total de
-operaciones y el desglose por tipo de operación. El flujo de instrucciones
-normal sigue yendo por `stdout`, por lo que ambos se pueden separar fácilmente:
+The optional `--bench` flag adds, on `stderr`, a report after sorting with the
+disorder index, the strategy and complexity class used, the total number of
+operations, and the breakdown per operation type. The regular instruction
+stream still goes to `stdout`, so both can easily be separated:
 
 ```sh
 $ ARG="4 67 3 87 23"; ./push_swap --bench --adaptive $ARG 2> bench.txt
@@ -85,166 +85,169 @@ $ cat bench.txt
 ...
 ```
 
-### Verificar el resultado
+### Verifying the result
 
-El proyecto no incluye (bonus no implementado) un `checker` propio. Para validar
-el resultado a mano se puede comprobar que, tras aplicar la secuencia impresa
-sobre la pila de entrada, ésta queda ordenada de forma ascendente, por ejemplo
-con el `checker` de referencia proporcionado por 42:
+The project does not include (bonus not implemented) its own `checker`. To
+verify the result by hand, check that applying the printed sequence to the
+input stack leaves it sorted in ascending order, for example with the
+reference `checker` provided by 42:
 
 ```sh
 $ ARG="4 67 3 87 23"; ./push_swap $ARG | ./checker_linux $ARG
 OK
 ```
 
-## Algoritmos implementados
+## Algorithms implemented
 
-Todas las estrategias generan únicamente instrucciones Push_swap (`sa`, `sb`,
-`ss`, `pa`, `pb`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`); la complejidad se mide
-en **número de operaciones Push_swap**, no en el coste teórico de un algoritmo
-sobre arrays.
+All strategies generate only Push_swap instructions (`sa`, `sb`, `ss`, `pa`,
+`pb`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`); complexity is measured in
+**number of Push_swap operations**, not in the theoretical cost of a
+traditional array-based algorithm.
 
 ### 1. Simple — O(n²): *selection sort* (`--simple`, `selection_sort.c`)
 
-Para cada vuelta busca, en `a`, el elemento cuyo coste total de rotación (hacia
-`a` + hacia `b`) es menor (`find_best_move`/`cost_utils.c`), lo sube a la cima
-con el camino más corto (`move_to_top`, eligiendo `ra`/`rra` o `rb`/`rrb` según
-convenga) y lo empuja a `b`, que se mantiene en orden descendente para que al
-final baste con rotarlo hasta su máximo y volcarlo a `a` con `pa`. Es O(n) por
-elemento colocado, O(n²) en total: sencillo, correcto, pero poco eficiente para
-entradas grandes.
+On each round, it finds the element in `a` whose total rotation cost (towards
+`a` + towards `b`) is lowest (`find_best_move`/`cost_utils.c`), brings it to
+the top via the shortest path (`move_to_top`, choosing `ra`/`rra` or
+`rb`/`rrb` as needed) and pushes it onto `b`, which is kept in descending
+order so that, at the end, it only needs to be rotated to its maximum and
+unloaded back onto `a` with `pa`. It is O(n) per placed element, O(n²) in
+total: simple and correct, but inefficient for large inputs.
 
-### 2. Intermedio — O(n·√n): *chunk sort* (`--medium`, `chunk_sort.c`)
+### 2. Intermediate — O(n·√n): *chunk sort* (`--medium`, `chunk_sort.c`)
 
-Divide `a` en `q ≈ √n` bloques (*chunks*) según el rango (rank) de cada valor.
-Cada chunk se reparte entre `a` y `b`: la mitad superior del chunk se inserta al
-frente de `b` y la inferior al fondo, de modo que, al terminar, cada chunk queda
-ya ordenado dentro de `b` (`push_chunks`/`push_until_bound`). Después se
-recomponen los `q` chunks de vuelta en `a`, del de valores más altos al más bajo
-(`unload_chunk`), devolviendo primero la mitad superior de cada uno. Con
-`q ≈ √n` chunks de tamaño `≈ √n`, cada elemento se mueve O(√n) veces: O(n·√n) en
+Splits `a` into `q ≈ √n` chunks based on each value's rank. Each chunk is
+split between `a` and `b`: the upper half of the chunk is inserted at the
+front of `b` and the lower half at the back, so that, once finished, each
+chunk is already sorted within `b` (`push_chunks`/`push_until_bound`). The `q`
+chunks are then rebuilt back into `a`, from the highest-value chunk to the
+lowest (`unload_chunk`), returning the upper half of each one first. With
+`q ≈ √n` chunks of size `≈ √n`, each element moves O(√n) times: O(n·√n) in
 total.
 
-### 3. Complejo — O(n log n): *radix sort* (`--complex`, `radix_sort.c`)
+### 3. Complex — O(n log n): *radix sort* (`--complex`, `radix_sort.c`)
 
-Adaptación de un *LSD radix sort* al modelo de dos pilas. Primero normaliza los
-valores de `a` a su rango `0..n-1` (`normalize`/`count_smaller`), para trabajar
-con enteros no negativos de `⌈log₂ n⌉` bits como máximo. Para cada bit, de menos
-a más significativo, recorre `a` una vez: si el bit vale 1 lo rota (`ra`, se
-queda al fondo), si vale 0 lo pasa a `b` (`pb`); al acabar la pasada, vuelca `b`
-sobre `a` con `pa` (`radix_pass`). Tras `⌈log₂ n⌉` pasadas de O(n) cada una, `a`
-queda ordenado: O(n log n).
+An adaptation of an *LSD radix sort* to the two-stack model. It first
+normalizes the values of `a` to the `0..n-1` range (`normalize`/
+`count_smaller`), so it can work with non-negative integers of at most
+`⌈log₂ n⌉` bits. For each bit, from least to most significant, it scans `a`
+once: if the bit is 1 it rotates it (`ra`, it ends up at the bottom), if it is
+0 it moves it to `b` (`pb`); once the pass is done, `b` is unloaded back onto
+`a` with `pa` (`radix_pass`). After `⌈log₂ n⌉` passes of O(n) each, `a` ends
+up sorted: O(n log n).
 
-### 4. Adaptativo (`--adaptive`, por defecto) — selección por índice de desorden
+### 4. Adaptive (`--adaptive`, default) — selection by disorder index
 
-Diseño propio que, en vez de aplicar siempre el mismo algoritmo, mide primero el
-**índice de desorden** de `a` (ver más abajo) y elige el método interno con
-mejor relación coste/beneficio para ese grado de desorden, antes de mover un
-solo elemento:
+A custom design that, instead of always applying the same algorithm, first
+measures `a`'s **disorder index** (see below) and picks the internal method
+with the best cost/benefit ratio for that degree of disorder, before moving a
+single element:
 
-| Tamaño / desorden          | Estrategia interna         | Complejidad   |
-|----------------------------|-----------------------------|---------------|
-| `size(a) ≤ 5`              | *small sort* (casos cerrados, ≤ 12 ops para 5 elementos) | O(1) |
-| `desorden < 0.2`           | *bubble sort* adaptado (`bubble_sort.c`) | O(n) |
-| `0.2 ≤ desorden < 0.5`     | *chunk sort* (igual que `--medium`)      | O(n·√n) |
-| `desorden ≥ 0.5`           | *radix sort* (igual que `--complex`)     | O(n log n) |
+| Size / disorder            | Internal strategy          | Complexity    |
+|-----------------------------|-----------------------------|---------------|
+| `size(a) ≤ 5`               | *small sort* (closed-form cases, ≤ 12 ops for 5 elements) | O(1) |
+| `disorder < 0.2`            | adapted *bubble sort* (`bubble_sort.c`) | O(n) |
+| `0.2 ≤ disorder < 0.5`      | *chunk sort* (same as `--medium`)        | O(n·√n) |
+| `disorder ≥ 0.5`            | *radix sort* (same as `--complex`)       | O(n log n) |
 
-**Justificación de los umbrales:**
+**Justification of the thresholds:**
 
-- **`size(a) ≤ 5`** se resuelve con tablas de casos fijos (`sort_small.c`):
-  para 5 elementos o menos el coste de cualquier algoritmo general es mayor que
-  el de una solución cerrada, y el límite coincide con el caso clásico de
-  Push_swap (≤ 5 ⇒ ≤ 12 operaciones).
-- **`desorden < 0.2`**: con menos de 1 par invertido de cada 5, la entrada está
-  casi ordenada y muy pocos elementos están desplazados de su posición final.
-  Un *bubble sort* sin *wrap-around* converge en muy pocas pasadas completas
-  cuando casi no hay inversiones, dando un coste efectivo O(n) en este régimen
-  (pasadas ≈ O(1) · tamaño de pasada O(n)), muy por debajo de lo que costaría
-  aplicar *chunk sort* o *radix sort* a una entrada que apenas lo necesita.
-- **`0.2 ≤ desorden < 0.5`**: desorden moderado ya no converge en pocas pasadas
-  de *bubble sort* (demasiadas inversiones dispersas), pero tampoco llega al
-  caos que justificaría pagar las `⌈log₂ n⌉` pasadas completas de *radix sort*.
-  *Chunk sort* reparte el coste de forma más uniforme (O(n·√n)) y se beneficia
-  de que buena parte de cada bloque ya cae cerca de su posición final.
-- **`desorden ≥ 0.5`**: a partir de la mitad de pares invertidos, la entrada se
-  acerca al desorden máximo (el caso 1.0 es el orden exactamente invertido).
-  Ahí ningún método basado en "aprovechar el orden parcial" compensa, y el
-  coste fijo de O(n log n) de *radix sort*, independiente del desorden real,
-  es la opción más predecible y barata.
+- **`size(a) ≤ 5`** is solved with fixed-case tables (`sort_small.c`): for 5
+  elements or fewer, the cost of any general algorithm is higher than that of
+  a closed-form solution, and the cutoff matches the classic Push_swap case
+  (≤ 5 ⇒ ≤ 12 operations).
+- **`disorder < 0.2`**: with fewer than 1 in 5 pairs inverted, the input is
+  almost sorted and very few elements are displaced from their final
+  position. A *bubble sort* without wrap-around converges in very few full
+  passes when there are barely any inversions, giving an effective O(n) cost
+  in this regime (≈ O(1) passes · O(n) per pass), far below what it would
+  cost to apply *chunk sort* or *radix sort* to an input that barely needs
+  it.
+- **`0.2 ≤ disorder < 0.5`**: moderate disorder no longer converges in a few
+  *bubble sort* passes (too many scattered inversions), but it also doesn't
+  reach the chaos that would justify paying for the `⌈log₂ n⌉` full passes of
+  *radix sort*. *Chunk sort* spreads the cost more evenly (O(n·√n)) and
+  benefits from the fact that a good part of each block already lands close
+  to its final position.
+- **`disorder ≥ 0.5`**: from half of all pairs being inverted onward, the
+  input approaches maximum disorder (the 1.0 case being the exactly reversed
+  order). At that point no method based on "exploiting partial order" pays
+  off, and the fixed O(n log n) cost of *radix sort*, independent of the
+  actual disorder, is the most predictable and cheapest option.
 
-Estos cortes (0.2 y 0.5) se fijaron de forma empírica con el modo `--bench`
-sobre listas aleatorias de distintos tamaños, comparando el total de
-operaciones de cada estrategia interna en cada rango de desorden y quedándonos
-con la que, en promedio, generaba menos movimientos Push_swap en ese tramo.
+These cutoffs (0.2 and 0.5) were set empirically using the `--bench` mode on
+random lists of different sizes, comparing the total operations of each
+internal strategy across disorder ranges and keeping the one that, on
+average, produced fewer Push_swap moves in that range.
 
-### Índice de desorden
+### Disorder index
 
-Se calcula **antes de cualquier movimiento** (`bench.c: compute_disorder`),
-como la proporción de pares fuera de orden sobre el total de pares posibles:
+Computed **before any move** is applied (`bench.c: compute_disorder`), as the
+ratio of out-of-order pairs over the total number of possible pairs:
 
 ```
-mistakes = número de pares (i, j), i antes que j, con a[i] > a[j]
+mistakes = number of pairs (i, j), i before j, with a[i] > a[j]
 total_pairs = n·(n-1)/2
-disorder = mistakes / total_pairs      // 0 si la lista está vacía o con 1 elemento
+disorder = mistakes / total_pairs      // 0 if the list is empty or has 1 element
 ```
 
-`0.0` significa `a` ya ordenado; `1.0`, el desorden máximo (orden exactamente
-invertido); los valores intermedios indican orden parcial.
+`0.0` means `a` is already sorted; `1.0` is maximum disorder (exactly reversed
+order); intermediate values indicate partial order.
 
-### Cotas de espacio y tiempo (modelo Push_swap)
+### Time and space bounds (Push_swap model)
 
-| Estrategia       | Operaciones Push_swap | Memoria extra        |
-|------------------|------------------------|-----------------------|
-| *small sort*     | O(1) (≤ 12 para n ≤ 5) | O(1)                  |
-| *bubble sort*    | O(n) en el régimen de bajo desorden (hasta O(n²) en el peor caso teórico) | O(1) |
-| *selection sort* | O(n²)                  | O(n) (pila `b`)       |
-| *chunk sort*     | O(n·√n)                | O(n) (ranks + pila `b`) |
-| *radix sort*     | O(n log n)             | O(n) (array de ranks temporal) |
-| *adaptativo*     | O(n) / O(n·√n) / O(n log n) según el desorden (ver tabla) | O(n) (pila `b` + estructuras auxiliares del método elegido) |
+| Strategy         | Push_swap operations    | Extra memory          |
+|-------------------|-------------------------|------------------------|
+| *small sort*       | O(1) (≤ 12 for n ≤ 5)   | O(1)                   |
+| *bubble sort*       | O(n) in the low-disorder regime (up to O(n²) in the theoretical worst case) | O(1) |
+| *selection sort*    | O(n²)                   | O(n) (stack `b`)       |
+| *chunk sort*        | O(n·√n)                 | O(n) (ranks + stack `b`) |
+| *radix sort*        | O(n log n)              | O(n) (temporary rank array) |
+| *adaptive*          | O(n) / O(n·√n) / O(n log n) depending on disorder (see table) | O(n) (stack `b` + the chosen method's auxiliary structures) |
 
-Todas las estrategias usan como mucho memoria auxiliar lineal en `n` (la propia
-pila `b`, y en `chunk_sort`/`radix_sort` un `rank`/array temporal de tamaño `n`);
-ninguna reserva memoria proporcional al número de operaciones generadas.
+All strategies use at most linear auxiliary memory in `n` (stack `b` itself,
+and in `chunk_sort`/`radix_sort` a `rank`/temporary array of size `n`); none
+allocates memory proportional to the number of operations generated.
 
-## Recursos
+## Resources
 
-### Referencias
+### References
 
 - [Big-O notation — Wikipedia](https://en.wikipedia.org/wiki/Big_O_notation)
 - [Sorting algorithm — Wikipedia](https://en.wikipedia.org/wiki/Sorting_algorithm)
 - [Radix sort — Wikipedia](https://en.wikipedia.org/wiki/Radix_sort)
 - [Selection sort — Wikipedia](https://en.wikipedia.org/wiki/Selection_sort)
 - [Bubble sort — Wikipedia](https://en.wikipedia.org/wiki/Bubble_sort)
-- Apuntes y debates del campus de 42 Madrid sobre estrategias clásicas de
-  Push_swap (*turk algorithm*, ordenación por chunks/buckets).
+- 42 Madrid campus notes and discussions on classic Push_swap strategies
+  (*turk algorithm*, chunk/bucket-based sorting).
 
-### Uso de IA
+### AI usage
 
-Durante el desarrollo se ha usado IA (asistente de código) puntualmente para:
+During development, an AI coding assistant was used occasionally for:
 
-- Discutir y comparar enfoques de diseño para la estrategia adaptativa (qué
-  umbrales de desorden probar, qué estructuras de datos usar) antes de
-  implementarla, revisando y probando después cada propuesta con `--bench`.
-- Ayudar a redactar y depurar la validación de argumentos (`arg_funcs/`),
-  revisando y probando cada caso límite (enteros fuera de rango, duplicados,
-  flags mal formados) manualmente antes de integrarlo.
-- Revisar la redacción de comentarios/documentación del código y de este
+- Discussing and comparing design approaches for the adaptive strategy (which
+  disorder thresholds to try, which data structures to use) before
+  implementing it, then reviewing and testing each proposal with `--bench`.
+- Helping draft and debug argument validation (`arg_funcs/`), reviewing and
+  testing each edge case (out-of-range integers, duplicates, malformed flags)
+  by hand before integrating it.
+- Reviewing the wording of code comments/documentation and of this
   `README.md`.
 
-Ningún bloque de código generado se ha incorporado sin que ambos integrantes lo
-entendieran, probaran y pudieran explicarlo; las decisiones de diseño y los
-umbrales finales se validaron ejecutando el programa con el modo `--bench`.
+No generated code block was incorporated without both members understanding
+it, testing it, and being able to explain it; final design decisions and
+thresholds were validated by running the program with `--bench` mode.
 
-## Contribuciones
+## Contributions
 
-- **arozados**: validación y parseo de argumentos (`arg_funcs/`), gestión de
-  errores, algoritmo *chunk sort* (intermedio, O(n·√n)) y su descarga
-  (`chunk_sort_unload.c`), *bubble sort* (régimen de bajo desorden), modo
-  `--bench` (recogida de métricas), integración de estrategias en `main`.
-- **jcervera**: estructura de datos de la pila y utilidades (`lst_funcs/`,
-  `cost_utils.c`, `move_utils.c`), algoritmo *selection sort* (simple, O(n²)),
-  *radix sort* (complejo, O(n log n)), *sort_small* (casos de n ≤ 5), cálculo
-  del índice de desorden y diseño de la estrategia adaptativa.
+- **arozados**: argument validation and parsing (`arg_funcs/`), error
+  handling, *chunk sort* algorithm (intermediate, O(n·√n)) and its unload
+  step (`chunk_sort_unload.c`), *bubble sort* (low-disorder regime), `--bench`
+  mode (metrics collection), integration of strategies in `main`.
+- **jcervera**: stack data structure and utilities (`lst_funcs/`,
+  `cost_utils.c`, `move_utils.c`), *selection sort* algorithm (simple, O(n²)),
+  *radix sort* (complex, O(n log n)), *sort_small* (n ≤ 5 cases), disorder
+  index computation and design of the adaptive strategy.
 
-Ambos integrantes han revisado, probado y pueden explicar la totalidad del
-código entregado, incluido el escrito principalmente por el otro.
+Both members have reviewed, tested, and can explain the entirety of the
+submitted code, including the parts mainly written by the other.
