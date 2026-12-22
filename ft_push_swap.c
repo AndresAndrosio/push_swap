@@ -17,11 +17,7 @@ static int	is_strategy(char *strategy, char *name)
 	return (ft_strncmp(strategy, name, ft_strlen(name) + 1) == 0);
 }
 
-/*
- * Picks the algorithm per the disorder regime required by the subject
- * (VI.3.3.4): low disorder sorts in O(n), medium in O(n*sqrt(n)) via
- * chunk_sort, high in O(n log n) via radix_sort.
- */
+/* Low disorder alone does not bound the number of bubble passes. */
 static void	sort_adaptive(t_stack **a, t_stack **b, t_bench *bench,
 		double disorder)
 {
@@ -31,13 +27,7 @@ static void	sort_adaptive(t_stack **a, t_stack **b, t_bench *bench,
 		bench->strategy_name = "adaptive (small sort)";
 		bench->strategy_complexity = "O(1)";
 	}
-	else if (disorder < 0.2)
-	{
-		bubble_sort(a, bench);
-		bench->strategy_name = "adaptive (bubble sort)";
-		bench->strategy_complexity = "O(n)";
-	}
-	else if (disorder < 0.5)
+	else if (disorder >= 0.2 && disorder < 0.5)
 	{
 		chunk_sort(a, b, bench);
 		bench->strategy_name = "adaptive (chunk sort)";
@@ -45,6 +35,8 @@ static void	sort_adaptive(t_stack **a, t_stack **b, t_bench *bench,
 	}
 	else
 	{
+		if (disorder < 0.2 && bubble_sort(a, bench))
+			return ;
 		if (!radix_sort(a, b, bench))
 			ft_putendl_fd("Error", 2);
 		bench->strategy_name = "adaptive (radix sort)";

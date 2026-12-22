@@ -363,9 +363,8 @@ void				unload_chunk(t_stack **a, t_stack **b, t_chunk chunk,
 						t_bench *bench);
 
 /**
- * O(n) regime for low-disorder stacks (disorder < 0.2): repeated
- * bubble passes using only sa/ra, until a full pass needs no swap.
- * @return pointer to the sorted stack A
+ * Try a rotation or at most two bubble passes for low disorder.
+ * @return sorted A, or NULL without emitting moves if radix is needed.
  */
 t_stack				*bubble_sort(t_stack **a, t_bench *bench);
 
