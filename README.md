@@ -146,7 +146,7 @@ single element:
 | Size / disorder            | Internal strategy          | Complexity    |
 |-----------------------------|-----------------------------|---------------|
 | `size(a) ≤ 5`               | *small sort* (closed-form cases, ≤ 12 ops for 5 elements) | O(1) |
-| `disorder < 0.2`            | adapted *bubble sort* (`bubble_sort.c`) | O(n) |
+| `disorder < 0.2`            | *selection sort* (`selection_sort.c`)   | O(n²) |
 | `0.2 ≤ disorder < 0.5`      | *chunk sort* (same as `--medium`)        | O(n·√n) |
 | `disorder ≥ 0.5`            | *radix sort* (same as `--complex`)       | O(n log n) |
 
@@ -158,17 +158,16 @@ single element:
   (≤ 5 ⇒ ≤ 12 operations).
 - **`disorder < 0.2`**: with fewer than 1 in 5 pairs inverted, the input is
   almost sorted and very few elements are displaced from their final
-  position. A *bubble sort* without wrap-around converges in very few full
-  passes when there are barely any inversions, giving an effective O(n) cost
-  in this regime (≈ O(1) passes · O(n) per pass), far below what it would
+  position. Under this low displacement, *selection sort*'s per-element
+  find-max-and-rotate cost stays cheap in practice, far below what it would
   cost to apply *chunk sort* or *radix sort* to an input that barely needs
   it.
-- **`0.2 ≤ disorder < 0.5`**: moderate disorder no longer converges in a few
-  *bubble sort* passes (too many scattered inversions), but it also doesn't
-  reach the chaos that would justify paying for the `⌈log₂ n⌉` full passes of
-  *radix sort*. *Chunk sort* spreads the cost more evenly (O(n·√n)) and
-  benefits from the fact that a good part of each block already lands close
-  to its final position.
+- **`0.2 ≤ disorder < 0.5`**: moderate disorder is no longer cheap for
+  *selection sort* (too many scattered inversions push its cost towards
+  O(n²)), but it also doesn't reach the chaos that would justify paying for
+  the `⌈log₂ n⌉` full passes of *radix sort*. *Chunk sort* spreads the cost
+  more evenly (O(n·√n)) and benefits from the fact that a good part of each
+  block already lands close to its final position.
 - **`disorder ≥ 0.5`**: from half of all pairs being inverted onward, the
   input approaches maximum disorder (the 1.0 case being the exactly reversed
   order). At that point no method based on "exploiting partial order" pays
@@ -199,11 +198,10 @@ order); intermediate values indicate partial order.
 | Strategy         | Push_swap operations    | Extra memory          |
 |-------------------|-------------------------|------------------------|
 | *small sort*       | O(1) (≤ 12 for n ≤ 5)   | O(1)                   |
-| *bubble sort*       | O(n) in the low-disorder regime (up to O(n²) in the theoretical worst case) | O(1) |
 | *selection sort*    | O(n²)                   | O(n) (stack `b`)       |
 | *chunk sort*        | O(n·√n)                 | O(n) (ranks + stack `b`) |
 | *radix sort*        | O(n log n)              | O(n) (temporary rank array) |
-| *adaptive*          | O(n) / O(n·√n) / O(n log n) depending on disorder (see table) | O(n) (stack `b` + the chosen method's auxiliary structures) |
+| *adaptive*          | O(n²) / O(n·√n) / O(n log n) depending on disorder (see table) | O(n) (stack `b` + the chosen method's auxiliary structures) |
 
 All strategies use at most linear auxiliary memory in `n` (stack `b` itself,
 and in `chunk_sort`/`radix_sort` a `rank`/temporary array of size `n`); none
@@ -217,7 +215,6 @@ allocates memory proportional to the number of operations generated.
 - [Sorting algorithm — Wikipedia](https://en.wikipedia.org/wiki/Sorting_algorithm)
 - [Radix sort — Wikipedia](https://en.wikipedia.org/wiki/Radix_sort)
 - [Selection sort — Wikipedia](https://en.wikipedia.org/wiki/Selection_sort)
-- [Bubble sort — Wikipedia](https://en.wikipedia.org/wiki/Bubble_sort)
 - 42 Madrid campus notes and discussions on classic Push_swap strategies
   (*turk algorithm*, chunk/bucket-based sorting).
 
@@ -242,8 +239,8 @@ thresholds were validated by running the program with `--bench` mode.
 
 - **arozados**: argument validation and parsing (`arg_funcs/`), error
   handling, *chunk sort* algorithm (intermediate, O(n·√n)) and its unload
-  step (`chunk_sort_unload.c`), *bubble sort* (low-disorder regime), `--bench`
-  mode (metrics collection), integration of strategies in `main`.
+  step (`chunk_sort_unload.c`), low-disorder regime selection in `--adaptive`,
+  `--bench` mode (metrics collection), integration of strategies in `main`.
 - **jcervera**: stack data structure and utilities (`lst_funcs/`,
   `cost_utils.c`, `move_utils.c`), *selection sort* algorithm (simple, O(n²)),
   *radix sort* (complex, O(n log n)), *sort_small* (n ≤ 5 cases), disorder

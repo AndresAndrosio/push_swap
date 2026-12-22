@@ -33,9 +33,9 @@ static void	sort_adaptive(t_stack **a, t_stack **b, t_bench *bench,
 	}
 	else if (disorder < 0.2)
 	{
-		selection_sort(a,b, bench);
-		bench->strategy_name = "adaptive (bubble sort)";
-		bench->strategy_complexity = "O(n)";
+		selection_sort(a, b, bench);
+		bench->strategy_name = "adaptive (selection sort)";
+		bench->strategy_complexity = "O(n^2)";
 	}
 	else if (disorder < 0.5)
 	{
